@@ -33,3 +33,4 @@
 - Lo consumido o cocinado vuelve a compras con origen **Se acabó** (antes "Consumido"/"Cocinado").
 - Backend: `limpiezaV1` (una vez, desde el editor) — fechas en hora de Israel y formato yyyy-mm-dd (la hoja estaba en hora de Los Ángeles), nombres duplicados/en minúscula unificados (tomate, jerusalem artichoke → Topinambur…), Hogar → Higiene/Productos de cocina, origen corregido, ingredientes de recetas al catálogo.
 - Backend: `claudeCargar` / `cargar_` para cargar recetas, compras o cosas en casa desde el editor.
+- Backend publicado como **versión 28**; `limpiezaV1` ya ejecutada (respaldo previo: "Cocina · Inventario v1 — respaldo 2026-11-29").
