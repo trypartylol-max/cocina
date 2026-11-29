@@ -118,7 +118,7 @@ function reponer_(id, origen, cid) {
   if (get_('Inventario', id, 'Tipo') === 'Sobra') return;
   const ing = get_('Inventario', id, 'Ingrediente');
   if (retirado_(ing)) return;
-  addCompra_(ing, origen, cid);
+  addCompra_(ing, origen === 'Se perdió' ? 'Se perdió' : 'Se acabó', cid);
 }
 // Retirar: sale de compras y no vuelve sola. Añadirla a mano (o 'Se acabó') la reactiva.
 function isTrue_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
@@ -245,7 +245,7 @@ function seedRecetasRun_(p) {
     ['REC-014', 'Avena horneada de banana y manzana', 'Desayuno', 'Avena , Banana , Manzana , Huevos , Leche de macadamia , Chocolate amargo', 'Mezcla avena, banana aplastada, huevos y leche. Agrega manzana en cubos y chocolate picado. Hornea 25 min a 180°C. Sirve para 2-3 desayunos.', 30],
     ['REC-015', 'Tabule de quinoa', 'Almuerzo/Acompañante', 'Quinoa , Perejil , Nana , Pepino , Cebolla morada', 'Quinoa cocida y fría con mucho perejil y nana picados, pepino y cebolla en cubitos, limón, aceite de oliva y sal.', 20],
     ['REC-016', 'Pollo al coco con arroz', 'Almuerzo/Cena', 'Pechuga de pollo , Crema de coco , Cebolla blanca , Ajo , Chile picante , Cilantro , Arroz blanco', 'Dora el pollo en cubos, saca. Sofríe cebolla, ajo y chile, agrega la crema de coco y el pollo, cocina 10 min. Cilantro y arroz.', 35],
-    ['REC-017', 'Topinambur asado con ghee', 'Acompañante', 'jerusalem artichoke , Ghee , Ajo , Perejil', 'Lava y corta en mitades. Mezcla con ghee derretido, ajo y sal. Horno 220°C por 30-35 min hasta dorar. Perejil arriba.', 35]
+    ['REC-017', 'Topinambur asado con ghee', 'Acompañante', 'Topinambur , Ghee , Ajo , Perejil', 'Lava y corta en mitades. Mezcla con ghee derretido, ajo y sal. Horno 220°C por 30-35 min hasta dorar. Perejil arriba.', 35]
   ];
   const d = rows_('Recetas'), have = new Set(d.rows.map(r => r.ID));
   L.filter(r => !have.has(r[0])).forEach(r => append_('Recetas', { ID: r[0], Nombre: r[1], Tipo_comida: r[2], Ingredientes: r[3], Pasos_notas: r[4], Estado: 'Por probar', Flexibilidad: 'Flexible', Tiempo_min: r[5], Fuente: 'Claude' }));
@@ -254,12 +254,13 @@ function seedRecetasRun_(p) {
 
 // [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
-  ['papel|aluminio|bolsa|jab[oó]n|detergente|servillet|esponja|film|toalla|נייר|אלומיניום|שקיות|סבון', 'Hogar', 'Despensa', '', 'Despensa'],
+  ['papel (de )?(flojo|higi[eé]nico|ba[nñ]o)|jab[oó]n de (manos|ba[nñ]o)|champ[uú]|shampoo|acondicionador|pasta de dientes|dental|dientes|cepillo|listerine|enjuague|desodorante|ambientador|toallitas|toalla femenina|toallas? higi|crema corporal|afeitar|נייר טואלט|סבון ידיים|שמפו|מרכך|משחת שיניים|מברשת שיניים|מי פה|דאודורנט|מטהר אוויר|מגבונים', 'Higiene', 'Despensa', '', 'Despensa'],
+  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
   ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
   ['tahini|tehina|טחינה', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['hummus|humus|חומוס מוכן|מטבוחה|matbuja|baba|chatzil|guacamole', 'Salsas y especias', 'Perecedero', 5, 'Nevera'],
-  ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
+  ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|aj[ií] amarillo|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['ch[ií]a|nuez|nueces|almendra|anacardo|caj[uú]|pistach|semilla|s[eé]samo|linaza|man[ií]\\b|cacahuate|girasol|pecan|פיצוח|שקדים|אגוז|צ.יה|פשתן|שומשום|בוטנים|גרעינים', 'Semillas y frutos secos', 'Despensa', '', 'Despensa'],
   ['chocolate|galleta|dulce|caramelo|chips|snack|\\bbamba\\b|bisli|halv|במבה|ביסלי|שוקולד|עוגיות|חלבה|ופל', 'Dulces y snacks', 'Despensa', '', 'Despensa'],
   ['\\bagua\\b|jugo|zumo|soda|cerveza|vino|caf[eé]|\\bt[eé]\\b|kombucha|refresco|\\bcola\\b|coca|מים|מיץ|בירה|יין|קפה|\\bתה\\b|סודה', 'Bebidas', 'Despensa', '', 'Despensa'],
@@ -269,13 +270,13 @@ const CLS_RULES = [
   ['pollo|\\bres\\b|carne|molida|steak|bife|salm[oó]n|at[uú]n|pescado|brisket|tu[eé]tano|kebab|shawarma|hamburguesa|pavo|cordero|merguez|ternera|camar[oó]n|עוף|בשר|דג|סלמון|טונה|הודו|כבש|שווארמה|קבב|המבורגר', 'Carnes y pescados', 'Perecedero', 2, 'Nevera'],
   ['queso|manchego|amsterdam|parmesan|mozzarella|gouda|brie|feta|ricotta|halloumi|emmental|leche|yog|labneh|leben|lebe|cottage|crema|mantequilla|ghee|huevo|gvina|tzfat|bulgar|גבינה|חלב|יוגורט|לבנה|לבן|קוטג|שמנת|חמאה|ביצ|מעדן|אשל|גיל', 'Lácteos y huevos', 'Perecedero', 7, 'Nevera'],
   ['cilantro|perejil|\\bnana\\b|menta|eneldo|albahaca|ceboll[ií]n|romero|tomillo|כוסברה|פטרוזיליה|נענע|שמיר|בזיליקום|בצל ירוק|רוזמרין|טימין', 'Hierbas frescas', 'Perecedero', 5, 'Nevera'],
-  ['\\bpapas?\\b|cebolla|\\bajo\\b|batata|camote|calabaza|תפוח אדמה|תפו.א|בצל|שום|בטטה|דלעת', 'Verduras', 'Despensa', '', 'Despensa'],
+  ['\\bpapas?\\b|cebolla|\\bajo\\b|batata|camote|calabaza|\\byuca\\b|mandioca|תפוח אדמה|תפו.א|בצל|שום|בטטה|דלעת', 'Verduras', 'Despensa', '', 'Despensa'],
   ['\\bpan\\b|pita|lafa|laffa|jal[aá]|challah|bagel|tortilla|wrap|baguette|croissant|לחם|פית|לאפה|חלה|בייגל|באגט|קרואסון', 'Panes', 'Perecedero', 3, 'Despensa'],
   ['pepino|zucchini|calabac|chile|topinambur|artichoke|מלפפון|קישוא|ארטישוק ירושלמי', 'Verduras', 'Perecedero', 6, 'Despensa'],
   ['manzana|תפוח(?! אדמה)', 'Frutas', 'Perecedero', 6, 'Despensa'],
   ['banana|pl[aá]tano|aguacate|palta|בננה|אבוקדו', 'Frutas', 'Perecedero', 5, 'Despensa'],
   ['manzana|naranja|mandarina|lim[oó]n|lima|uva|fresa|frutilla|mango|pi[nñ]a|ar[aá]ndano|pera|durazno|melocot|nectarin|ciruela|sand[ií]a|mel[oó]n|granada|kiwi|d[aá]til|higo|caqui|persimon|frambuesa|cereza|תפוח|תפוז|קלמנטינה|לימון|ענב|תות|מנגו|אננס|אוכמנ|אגס|אפרסק|נקטרינה|שזיף|אבטיח|מלון|רימון|קיווי|תמר|תאנה|אפרסמון|דובדבן|פטל', 'Frutas', 'Perecedero', 6, 'Nevera'],
-  ['tomate|pepino|zucchini|calabac|berenjena|pimiento|piment|zanahoria|lechuga|espinaca|\\bcol\\b|repollo|kale|apio|champi|hongo|seta|chile|jalape|r[uú]cula|br[oó]coli|coliflor|remolacha|ma[ií]z|edamame|ejote|jud[ií]a|arveja|guisante|alcachofa|topinambur|artichoke|esp[aá]rrago|puerro|hinojo|עגבני|מלפפון|קישוא|חציל|פלפל|גזר|חסה|תרד|כרוב|קייל|סלרי|פטריות|סלק|תירס|שעועית ירוקה|אפונה|ארטישוק|אספרגוס|כרשה|שומר', 'Verduras', 'Perecedero', 6, 'Nevera'],
+  ['tomate|pepino|zucchini|calabac|berenjena|pimiento|piment|zanahoria|lechuga|espinaca|\\bcol\\b|repollo|kale|apio|champi|hongo|seta|chile|jalape|r[uú]cula|shuit|br[oó]coli|coliflor|remolacha|ma[ií]z|edamame|ejote|jud[ií]a|arveja|guisante|alcachofa|topinambur|artichoke|esp[aá]rrago|puerro|hinojo|עגבני|מלפפון|קישוא|חציל|פלפל|גזר|חסה|תרד|כרוב|קייל|סלרי|פטריות|סלק|תירס|שעועית ירוקה|אפונה|ארטישוק|אספרגוס|כרשה|שומר', 'Verduras', 'Perecedero', 6, 'Nevera'],
   ['lenteja|garbanzo|frijol|poroto|alubia|\\bhabas?\\b|עדשים|חומוס יבש|גרגרי חומוס|שעועית', 'Legumbres', 'Despensa', '', 'Despensa'],
   ['arroz|quinoa|avena|pasta|fideo|espagueti|macarr|mac and cheese|cusc|cous|bulgur|harina|panko|ptitim|cereal|granola|polenta|אורז|קינואה|שיבולת|פסטה|ספגטי|קוסקוס|בורגול|קמח|פתיתים|דגני|גרנולה', 'Granos y pastas', 'Despensa', '', 'Despensa']
 ];
@@ -298,14 +299,14 @@ const FIX_ = {
   'Pan integral': ['Panes', 'Congelador'], 'Pan pita': ['Panes', 'Despensa'], 'Ajo triturado': ['Salsas y especias', 'Congelador'],
   'Old Amsterdam': ['Lácteos y huevos', 'Nevera'], 'Manchego trufado': ['Lácteos y huevos', 'Nevera'], 'Yogur griego': ['Lácteos y huevos', 'Nevera'], 'Ghee': ['Lácteos y huevos', 'Nevera'], 'Mantequilla de trufa': ['Lácteos y huevos', 'Nevera'], 'Huevos': ['Lácteos y huevos', 'Nevera'], 'Queso crema': ['Lácteos y huevos', 'Nevera'], 'Crema de leche': ['Lácteos y huevos', 'Nevera'], 'Queso búlgaro 5%': ['Lácteos y huevos', 'Nevera'], 'Labneh': ['Lácteos y huevos', 'Nevera'], 'Leche de macadamia': ['Lácteos y huevos', 'Nevera'], 'Leche proteica': ['Lácteos y huevos', 'Nevera'],
   'Cilantro': ['Hierbas frescas', 'Nevera'], 'Perejil': ['Hierbas frescas', 'Nevera'], 'Nana': ['Hierbas frescas', 'Nevera'], 'Cebollín': ['Hierbas frescas', 'Nevera'],
-  'Zucchini': ['Verduras', 'Nevera'], 'Calabacín': ['Verduras', 'Nevera'], 'Pepino': ['Verduras', 'Nevera'], 'Chile picante': ['Verduras', 'Nevera'], 'jerusalem artichoke': ['Verduras', 'Nevera'],
+  'Zucchini': ['Verduras', 'Nevera'], 'Calabacín': ['Verduras', 'Nevera'], 'Pepino': ['Verduras', 'Nevera'], 'Chile picante': ['Verduras', 'Nevera'], 'Topinambur': ['Verduras', 'Nevera'],
   'Papas': ['Verduras', 'Despensa'], 'Cebolla morada': ['Verduras', 'Despensa'], 'Cebolla blanca': ['Verduras', 'Despensa'], 'Ajo': ['Verduras', 'Despensa'],
   'Manzana': ['Frutas', 'Nevera'], 'Banana': ['Frutas', 'Despensa'],
   'Arroz blanco': ['Granos y pastas', 'Despensa'], 'Quinoa': ['Granos y pastas', 'Despensa'], 'Avena': ['Granos y pastas', 'Despensa'], 'Panko': ['Granos y pastas', 'Despensa'], 'Mac and cheese (paquete)': ['Granos y pastas', 'Despensa'],
   'Lentejas rojas': ['Legumbres', 'Despensa'], 'Lentejas beluga': ['Legumbres', 'Despensa'], 'Chía': ['Semillas y frutos secos', 'Despensa'],
   'Atún en lata': ['Conservas', 'Despensa'], 'Alcachofas en conserva': ['Conservas', 'Despensa'], 'Crema de coco': ['Conservas', 'Despensa'], 'Salsa de tomate': ['Salsas y especias', 'Despensa'],
   'Chocolate amargo': ['Dulces y snacks', 'Despensa'], 'Agua de coco': ['Bebidas', 'Despensa'], 'Agua con gas': ['Bebidas', 'Despensa'], 'Cerveza': ['Bebidas', 'Despensa'],
-  'Papel aluminio': ['Hogar', 'Despensa'], 'Papel de flojo': ['Hogar', 'Despensa']
+  'Papel aluminio': ['Productos de cocina', 'Despensa'], 'Papel de flojo': ['Higiene', 'Despensa']
 };
 function migrarCategorias_() {
   const p = PropertiesService.getScriptProperties();
@@ -332,7 +333,7 @@ function migrarCategorias_() {
 }
 
 // David guarda estas cosas fuera de la nevera (20-nov-2026). Se aplica una sola vez.
-const AFUERA_ = ['Zucchini', 'Calabacín', 'Pepino', 'Manzana', 'Chile picante', 'jerusalem artichoke'];
+const AFUERA_ = ['Zucchini', 'Calabacín', 'Pepino', 'Manzana', 'Chile picante', 'Topinambur'];
 function moverAfuera_() {
   const p = PropertiesService.getScriptProperties();
   if (p.getProperty('afuera_v1')) return;
@@ -423,4 +424,89 @@ function avisoCalendario(manual) {
   const ev = CalendarApp.getDefaultCalendar().createEvent(titulo.slice(0, 120), start, new Date(start.getTime() + 15 * 60000), { description: det.join('\n') });
   ev.removeAllReminders(); ev.addPopupReminder(0);
   PropertiesService.getScriptProperties().setProperty('AVISO_EVT', ev.getId());
+}
+
+// ===== Limpieza de datos (29-nov-2026). Se ejecuta una vez desde el editor: limpiezaV1 =====
+// Fechas: una sola zona (Israel) y formato yyyy-mm-dd. Nombres: sin duplicados ni minúsculas sueltas.
+// "Hogar" se reparte en Higiene / Productos de cocina. Origen de compras: Se acabó / Se perdió / Manual / Habitual / Receta.
+// Las recetas usan los mismos nombres que el catálogo.
+const RENOMBRAR_V1_ = [['tomate', 'Tomate'], ['jerusalem artichoke', 'Topinambur'], ['yogur pro', 'Yogur pro'], ['carne', 'Carne'], ['batata chips', 'Batata chips'], ['salmon congelado', 'Salmón congelado'], ['ful', 'Ful'], ['limon', 'Limón'], ['berenjena', 'Berenjena']];
+function limpiezaV1() {
+  const log = [], tzOld = ss_().getSpreadsheetTimeZone();
+  log.push('Zona de la hoja: ' + tzOld + ' → ' + TZ);
+  // 1) Fechas
+  const COLS = { Inventario: ['Fecha_entrada', 'Fecha_vence', 'Fecha_salida', 'Usar_antes', 'Vence_nuevo'], Lista_de_Compras: ['Fecha_agregado'], Menu_y_Opciones: ['Fecha'] };
+  const toYmd = v => {
+    if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd'); // así las lee la app
+    const t = String(v || '').trim(); if (!t) return '';
+    let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+    return null;
+  };
+  const pend = [];
+  Object.keys(COLS).forEach(name => {
+    const sh = sh_(name), v = sh.getDataRange().getValues(), h = v[0];
+    COLS[name].forEach(col => {
+      const k = h.indexOf(col); if (k < 0 || v.length < 2) return;
+      pend.push([sh, k, v.slice(1).map(r => { const y = toYmd(r[k]); return y === null ? r[k] : y; })]);
+    });
+  });
+  if (tzOld !== TZ) ss_().setSpreadsheetTimeZone(TZ);
+  let nf = 0;
+  pend.forEach(([sh, k, ys]) => {
+    sh.getRange(2, k + 1, ys.length, 1).setValues(ys.map(y => [/^\d{4}-\d{2}-\d{2}$/.test(y) ? new Date(y + 'T00:00:00') : y]));
+    sh.getRange(2, k + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('yyyy-mm-dd');
+    nf += ys.length;
+  });
+  log.push('Fechas normalizadas: ' + nf + ' celdas');
+  // 2) Nombres duplicados o en minúscula
+  RENOMBRAR_V1_.forEach(([a, b]) => {
+    if (!rows_('Catalogo').rows.some(c => c.Ingrediente === a)) return;
+    const viejoUbi = (rows_('Inventario').rows.find(o => o.Ingrediente === a && !o.Salida) || {}).Ubicacion;
+    renombrar(a, b);
+    const C = rows_('Catalogo');
+    C.rows.filter(c => c.Ingrediente === a).map(c => c._r).sort((x, y) => y - x).forEach(r => C.sh.deleteRow(r));
+    if (viejoUbi) { const D = rows_('Catalogo'), c = D.rows.find(x => x.Ingrediente === b); if (c) D.sh.getRange(c._r, D.h.indexOf('Ubicacion_habitual') + 1).setValue(viejoUbi); }
+    const R = rows_('Recetas'), ii = R.h.indexOf('Ingredientes');
+    R.rows.forEach(r => { const L = split_(r.Ingredientes); if (L.includes(a)) R.sh.getRange(r._r, ii + 1).setValue(L.map(x => x === a ? b : x).join(' , ')); });
+    log.push(a + ' → ' + b);
+  });
+  // Ful: verdura congelada, como el edamame
+  { const C = rows_('Catalogo'), c = C.rows.find(x => x.Ingrediente === 'Ful');
+    if (c && c.Categoria === 'Otro') { C.sh.getRange(c._r, C.h.indexOf('Categoria') + 1).setValue('Verduras'); C.sh.getRange(c._r, C.h.indexOf('Tipo') + 1).setValue('Congelado'); C.sh.getRange(c._r, C.h.indexOf('Ubicacion_habitual') + 1).setValue('Congelador'); } }
+  // 3) Hogar → Higiene / Productos de cocina (catálogo e inventario)
+  ['Catalogo', 'Inventario'].forEach(name => {
+    const d = rows_(name), ci = d.h.indexOf('Categoria');
+    d.rows.filter(o => o.Categoria === 'Hogar').forEach(o => { const k = classify(o.Ingrediente).cat; d.sh.getRange(o._r, ci + 1).setValue(k === 'Hogar' || k === 'Otro' ? 'Productos de cocina' : k); });
+  });
+  // 4) Origen de compras
+  { const L = rows_('Lista_de_Compras'), oi = L.h.indexOf('Origen'); let n = 0;
+    L.rows.forEach(c => { if (c.Origen === 'Consumido' || c.Origen === 'Cocinado') { L.sh.getRange(c._r, oi + 1).setValue('Se acabó'); n++; } });
+    log.push('Origen corregido: ' + n); }
+  // 5) Ingredientes de recetas que faltan en el catálogo
+  { const nuevos = []; rows_('Recetas').rows.forEach(r => split_(r.Ingredientes).forEach(x => { if (!rows_('Catalogo').rows.some(c => c.Ingrediente === x)) { ensureCat_(x); nuevos.push(x); } }));
+    log.push('Al catálogo desde recetas: ' + (nuevos.join(', ') || 'nada')); }
+  const out = log.join('\n'); Logger.log(out); return out;
+}
+
+// ===== Carga rápida para Claude =====
+// Claude pega los datos en claudeCargar y la ejecuta desde el editor (no pasa por la web, no necesita login).
+// Formato: { recetas: [{Nombre, Tipo_comida, Ingredientes: 'A , B', Pasos_notas, Tiempo_min, Fuente}], compras: ['Producto', ...], casa: [['Producto', 'Lleno'|'Medio'|'Poco', 'nota']] }
+function claudeCargar() {
+  const DATOS = { recetas: [], compras: [], casa: [] };
+  Logger.log(cargar_(DATOS));
+}
+function cargar_(d) {
+  const out = [];
+  if ((d.recetas || []).length) {
+    const R = rows_('Recetas'); let n = R.rows.reduce((m, r) => Math.max(m, Number(String(r.ID).replace(/\D/g, '')) || 0), 0);
+    d.recetas.forEach(r => {
+      if (R.rows.some(x => x.Nombre === r.Nombre)) { out.push('Ya existe: ' + r.Nombre); return; }
+      append_('Recetas', { ID: 'REC-' + ('00' + (++n)).slice(-3), Nombre: r.Nombre, Tipo_comida: r.Tipo_comida || 'Almuerzo/Cena', Ingredientes: r.Ingredientes || '', Pasos_notas: r.Pasos_notas || '', Estado: r.Estado || 'Por probar', Flexibilidad: r.Flexibilidad || 'Flexible', Tiempo_min: r.Tiempo_min || '', Fuente: r.Fuente || 'Claude', Link: r.Link || '' });
+      split_(r.Ingredientes).forEach(ensureCat_); out.push('Receta: ' + r.Nombre);
+    });
+  }
+  (d.compras || []).forEach(n => { addCompra(n); out.push('Compra: ' + n); });
+  (d.casa || []).forEach(a => { addInventario(a[0], a[1] || 'Lleno', a[2] || ''); out.push('Casa: ' + a[0]); });
+  return out.join('\n') || 'Nada que cargar';
 }

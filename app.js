@@ -8,13 +8,13 @@ const syncAll=()=>{const b=document.getElementById('allTog');if(b){const all=CAR
 const saveUI=()=>{try{localStorage.setItem('cocina_ui_v1',JSON.stringify(UI))}catch(e){}};
 const ORD=['Congelador','Nevera','Despensa','Encimera'];
 // Orden de recorrido del súper para Compras
-const SUPER=['Verduras','Hierbas frescas','Frutas','Panes','Carnes y pescados','Lácteos y huevos','Congelados listos','Granos y pastas','Legumbres','Conservas','Salsas y especias','Semillas y frutos secos','Dulces y snacks','Bebidas','Hogar'];
+const SUPER=['Verduras','Hierbas frescas','Frutas','Panes','Carnes y pescados','Lácteos y huevos','Congelados listos','Granos y pastas','Legumbres','Conservas','Salsas y especias','Semillas y frutos secos','Dulces y snacks','Bebidas','Productos de cocina','Higiene'];
 const supIdx=k=>{const i=SUPER.indexOf(k);return i<0?99:i};
 const supSort=(a,b)=>supIdx(a)-supIdx(b)||a.localeCompare(b,'es');
 const invKey=i=>UI.inv==='tipo'?(i.cat||'Otro'):(i.ubi||'Otro');
 const invSort=(a,b)=>UI.inv==='tipo'?a.localeCompare(b,'es'):((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99);
 const invMeta=i=>(UI.inv==='tipo'?esc(i.ubi)+' · ':'');
-const ICO={'Congelador':'❄️','Nevera':'🧊','Despensa':'🗄️','Encimera':'🧺','Carnes y pescados':'🥩','Lácteos y huevos':'🧀','Verduras':'🥬','Hierbas frescas':'🌿','Frutas':'🍎','Panes':'🍞','Granos y pastas':'🍚','Legumbres':'🫘','Conservas':'🥫','Salsas y especias':'🧂','Semillas y frutos secos':'🥜','Congelados listos':'🍕','Cocinado':'🍲','Bebidas':'🥤','Dulces y snacks':'🍫','Hogar':'🧻','Otro':'📦','Desayuno':'🌅','Almuerzo':'🍽️','Cena':'🌙','Snack':'🍿','Acompañante':'🥗','Otras':'📖','En casa':'🏠','En la lista de compras':'🛒','Recetas':'👨‍🍳'};
+const ICO={'Congelador':'❄️','Nevera':'🧊','Despensa':'🗄️','Encimera':'🧺','Carnes y pescados':'🥩','Lácteos y huevos':'🧀','Verduras':'🥬','Hierbas frescas':'🌿','Frutas':'🍎','Panes':'🍞','Granos y pastas':'🍚','Legumbres':'🫘','Conservas':'🥫','Salsas y especias':'🧂','Semillas y frutos secos':'🥜','Congelados listos':'🍕','Cocinado':'🍲','Bebidas':'🥤','Dulces y snacks':'🍫','Productos de cocina':'🧽','Higiene':'🧴','Otro':'📦','Desayuno':'🌅','Almuerzo':'🍽️','Cena':'🌙','Snack':'🍿','Acompañante':'🥗','Otras':'📖','En casa':'🏠','En la lista de compras':'🛒','Recetas':'👨‍🍳'};
 const gi=k=>'<span class="gi">'+(ICO[k]||'•')+'</span>';
 const grpH=(k,n)=>'<div class="grp">'+gi(k)+esc(k)+(n!=null?' <span class="gc">· '+n+'</span>':'')+'</div>';
 const grpO=(key,title,count,inner)=>'<details class="g" data-gs="'+esc(key)+'"'+(UI.shut[key]?'':' open')+'><summary>'+gi(title)+esc(title)+'<span class="cnt">'+(count!=null?count:'')+'</span></summary>'+inner+'</details>';
@@ -124,12 +124,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 // Reglas iguales a las del servidor. [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
-  ['papel|aluminio|bolsa|jab[oó]n|detergente|servillet|esponja|film|toalla|נייר|אלומיניום|שקיות|סבון', 'Hogar', 'Despensa', '', 'Despensa'],
+  ['papel (de )?(flojo|higi[eé]nico|ba[nñ]o)|jab[oó]n de (manos|ba[nñ]o)|champ[uú]|shampoo|acondicionador|pasta de dientes|dental|dientes|cepillo|listerine|enjuague|desodorante|ambientador|toallitas|toalla femenina|toallas? higi|crema corporal|afeitar|נייר טואלט|סבון ידיים|שמפו|מרכך|משחת שיניים|מברשת שיניים|מי פה|דאודורנט|מטהר אוויר|מגבונים', 'Higiene', 'Despensa', '', 'Despensa'],
+  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
   ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
   ['tahini|tehina|טחינה', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['hummus|humus|חומוס מוכן|מטבוחה|matbuja|baba|chatzil|guacamole', 'Salsas y especias', 'Perecedero', 5, 'Nevera'],
-  ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
+  ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|aj[ií] amarillo|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['ch[ií]a|nuez|nueces|almendra|anacardo|caj[uú]|pistach|semilla|s[eé]samo|linaza|man[ií]\\b|cacahuate|girasol|pecan|פיצוח|שקדים|אגוז|צ.יה|פשתן|שומשום|בוטנים|גרעינים', 'Semillas y frutos secos', 'Despensa', '', 'Despensa'],
   ['chocolate|galleta|dulce|caramelo|chips|snack|\\bbamba\\b|bisli|halv|במבה|ביסלי|שוקולד|עוגיות|חלבה|ופל', 'Dulces y snacks', 'Despensa', '', 'Despensa'],
   ['\\bagua\\b|jugo|zumo|soda|cerveza|vino|caf[eé]|\\bt[eé]\\b|kombucha|refresco|\\bcola\\b|coca|מים|מיץ|בירה|יין|קפה|\\bתה\\b|סודה', 'Bebidas', 'Despensa', '', 'Despensa'],
@@ -139,13 +140,13 @@ const CLS_RULES = [
   ['pollo|\\bres\\b|carne|molida|steak|bife|salm[oó]n|at[uú]n|pescado|brisket|tu[eé]tano|kebab|shawarma|hamburguesa|pavo|cordero|merguez|ternera|camar[oó]n|עוף|בשר|דג|סלמון|טונה|הודו|כבש|שווארמה|קבב|המבורגר', 'Carnes y pescados', 'Perecedero', 2, 'Nevera'],
   ['queso|manchego|amsterdam|parmesan|mozzarella|gouda|brie|feta|ricotta|halloumi|emmental|leche|yog|labneh|leben|lebe|cottage|crema|mantequilla|ghee|huevo|gvina|tzfat|bulgar|גבינה|חלב|יוגורט|לבנה|לבן|קוטג|שמנת|חמאה|ביצ|מעדן|אשל|גיל', 'Lácteos y huevos', 'Perecedero', 7, 'Nevera'],
   ['cilantro|perejil|\\bnana\\b|menta|eneldo|albahaca|ceboll[ií]n|romero|tomillo|כוסברה|פטרוזיליה|נענע|שמיר|בזיליקום|בצל ירוק|רוזמרין|טימין', 'Hierbas frescas', 'Perecedero', 5, 'Nevera'],
-  ['\\bpapas?\\b|cebolla|\\bajo\\b|batata|camote|calabaza|תפוח אדמה|תפו.א|בצל|שום|בטטה|דלעת', 'Verduras', 'Despensa', '', 'Despensa'],
+  ['\\bpapas?\\b|cebolla|\\bajo\\b|batata|camote|calabaza|\\byuca\\b|mandioca|תפוח אדמה|תפו.א|בצל|שום|בטטה|דלעת', 'Verduras', 'Despensa', '', 'Despensa'],
   ['\\bpan\\b|pita|lafa|laffa|jal[aá]|challah|bagel|tortilla|wrap|baguette|croissant|לחם|פית|לאפה|חלה|בייגל|באגט|קרואסון', 'Panes', 'Perecedero', 3, 'Despensa'],
   ['pepino|zucchini|calabac|chile|topinambur|artichoke|מלפפון|קישוא|ארטישוק ירושלמי', 'Verduras', 'Perecedero', 6, 'Despensa'],
   ['manzana|תפוח(?! אדמה)', 'Frutas', 'Perecedero', 6, 'Despensa'],
   ['banana|pl[aá]tano|aguacate|palta|בננה|אבוקדו', 'Frutas', 'Perecedero', 5, 'Despensa'],
   ['manzana|naranja|mandarina|lim[oó]n|lima|uva|fresa|frutilla|mango|pi[nñ]a|ar[aá]ndano|pera|durazno|melocot|nectarin|ciruela|sand[ií]a|mel[oó]n|granada|kiwi|d[aá]til|higo|caqui|persimon|frambuesa|cereza|תפוח|תפוז|קלמנטינה|לימון|ענב|תות|מנגו|אננס|אוכמנ|אגס|אפרסק|נקטרינה|שזיף|אבטיח|מלון|רימון|קיווי|תמר|תאנה|אפרסמון|דובדבן|פטל', 'Frutas', 'Perecedero', 6, 'Nevera'],
-  ['tomate|pepino|zucchini|calabac|berenjena|pimiento|piment|zanahoria|lechuga|espinaca|\\bcol\\b|repollo|kale|apio|champi|hongo|seta|chile|jalape|r[uú]cula|br[oó]coli|coliflor|remolacha|ma[ií]z|edamame|ejote|jud[ií]a|arveja|guisante|alcachofa|topinambur|artichoke|esp[aá]rrago|puerro|hinojo|עגבני|מלפפון|קישוא|חציל|פלפל|גזר|חסה|תרד|כרוב|קייל|סלרי|פטריות|סלק|תירס|שעועית ירוקה|אפונה|ארטישוק|אספרגוס|כרשה|שומר', 'Verduras', 'Perecedero', 6, 'Nevera'],
+  ['tomate|pepino|zucchini|calabac|berenjena|pimiento|piment|zanahoria|lechuga|espinaca|\\bcol\\b|repollo|kale|apio|champi|hongo|seta|chile|jalape|r[uú]cula|shuit|br[oó]coli|coliflor|remolacha|ma[ií]z|edamame|ejote|jud[ií]a|arveja|guisante|alcachofa|topinambur|artichoke|esp[aá]rrago|puerro|hinojo|עגבני|מלפפון|קישוא|חציל|פלפל|גזר|חסה|תרד|כרוב|קייל|סלרי|פטריות|סלק|תירס|שעועית ירוקה|אפונה|ארטישוק|אספרגוס|כרשה|שומר', 'Verduras', 'Perecedero', 6, 'Nevera'],
   ['lenteja|garbanzo|frijol|poroto|alubia|\\bhabas?\\b|עדשים|חומוס יבש|גרגרי חומוס|שעועית', 'Legumbres', 'Despensa', '', 'Despensa'],
   ['arroz|quinoa|avena|pasta|fideo|espagueti|macarr|mac and cheese|cusc|cous|bulgur|harina|panko|ptitim|cereal|granola|polenta|אורז|קינואה|שיבולת|פסטה|ספגטי|קוסקוס|בורגול|קמח|פתיתים|דגני|גרנולה', 'Granos y pastas', 'Despensa', '', 'Despensa']
 ];
