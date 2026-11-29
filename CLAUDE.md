@@ -10,6 +10,8 @@ App personal de inventario de cocina. Proyecto **independiente** de SHAAH: no us
 ## Backend (Apps Script)
 - `doPost` recibe `{jwt, fn, args}`, valida el JWT de Supabase contra `/auth/v1/user` y exige `OWNER`. Solo llama funciones de la lista `API`.
 - Implementación web: ejecutar como el dueño, acceso "Cualquiera". Para publicar un cambio: editar en el editor de Apps Script → guardar → Implementar → Gestionar implementaciones → editar → **Nueva versión** → Implementar (la URL no cambia).
+- **Cargar datos sin la web (para Claude):** en el editor, pegar los datos en `claudeCargar` (`{recetas, compras, casa}`), guardar y ejecutarla con ▷ Run; el log dice qué entró. Para pegar código: `monaco.editor.getModels()[0]` en la página del editor (o `fetch` del raw de GitHub) y Cmd+S. Elegir la función en el selector buscando su nombre con `find` y `scroll_to`. Antes de cambios masivos, copia de respaldo de la hoja en Drive.
+- La hoja y el script están en hora de Israel (`Asia/Jerusalem`); fechas como `yyyy-mm-dd`. Categorías de no-comida: **Higiene** y **Productos de cocina** (no hay "Hogar").
 - Columnas añadidas sobre la marcha con `ensureCol_`: `Flash` (Lista_de_Compras), `Retirado` (Catalogo), `Vence_nuevo` / `Usar_antes` (Inventario).
 
 ## Publicar el front-end
