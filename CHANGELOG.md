@@ -37,3 +37,7 @@
 
 ## 2026-12-07 — Aviso visible en el móvil
 - El aviso de abajo (con "Deshacer") quedaba en parte detrás de la barra de pestañas y del borde inferior del iPhone. Ahora flota encima de las pestañas, respeta el safe-area y nunca es más ancho que la pantalla.
+
+## 2026-12-07 — Búsqueda legible en el móvil
+- Los resultados "En casa" de la búsqueda usaban la fila con 5 botones (poco / ⚡ / se acabó / ✓ / ✕) y el nombre quedaba en una sola letra. Ahora usan la fila compacta del inventario: nombre completo, lugar y vencimiento, cantidad ●●○, ✓ y ✕. Tocar la fila abre la ficha con el resto de acciones.
+- La ficha de un producto (tocar la fila) muestra la **receta sugerida** completa: ingredientes que tienes/faltan, pasos, "Agregar lo que falta" y "Cociné esto". En la fila de "Usar primero" el nombre de la receta quedaba cortado.
