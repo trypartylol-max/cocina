@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202611291800">
+<meta name="cocina-v" content="202612070540">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -128,7 +128,7 @@ details.g .rec:first-of-type{padding-top:14px}
 .seg{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 6px}
 .seg button{flex:1;border:0;background:transparent;color:var(--dim);border-radius:9px;padding:8px 0;font-size:13px;cursor:pointer}
 .seg button.on{background:var(--card2);color:var(--ink);font-weight:500}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2128;border:1px solid #2a2f38;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:calc(100% - 28px);width:max-content;box-sizing:border-box;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);background:#1d2128;border:1px solid #2a2f38;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .toast.act{pointer-events:auto}
 .ht{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.01em}
@@ -202,6 +202,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
   .grid{display:flex;flex-direction:column}.col{display:contents}.grid .card{min-width:0;max-width:100%;width:100%}
   #cUrg{order:1}#cDesp{order:2}#cFlash{order:1}#cComp{order:2}#cRec{order:1}#cMenu{order:2}
   body[data-tab="casa"] [data-tab]:not([data-tab="casa"]),body[data-tab="compras"] [data-tab]:not([data-tab="compras"]),body[data-tab="cocinar"] [data-tab]:not([data-tab="cocinar"]){display:none!important}
+  .toast{bottom:max(62px,calc(env(safe-area-inset-bottom) + 46px))}
   .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(14,16,20,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px 8px max(4px,calc(env(safe-area-inset-bottom) - 14px))}
   .tabs button{flex:1;border:0;background:none;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:500;padding:3px 0;position:relative;cursor:pointer;line-height:1.2}
   .tabs .ti{font-size:20px;line-height:1.1;filter:grayscale(1);opacity:.6}

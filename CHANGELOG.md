@@ -34,3 +34,6 @@
 - Backend: `limpiezaV1` (una vez, desde el editor) — fechas en hora de Israel y formato yyyy-mm-dd (la hoja estaba en hora de Los Ángeles), nombres duplicados/en minúscula unificados (tomate, jerusalem artichoke → Topinambur…), Hogar → Higiene/Productos de cocina, origen corregido, ingredientes de recetas al catálogo.
 - Backend: `claudeCargar` / `cargar_` para cargar recetas, compras o cosas en casa desde el editor.
 - Backend publicado como **versión 28**; `limpiezaV1` ya ejecutada (respaldo previo: "Cocina · Inventario v1 — respaldo 2026-11-29").
+
+## 2026-12-07 — Aviso visible en el móvil
+- El aviso de abajo (con "Deshacer") quedaba en parte detrás de la barra de pestañas y del borde inferior del iPhone. Ahora flota encima de las pestañas, respeta el safe-area y nunca es más ancho que la pantalla.
