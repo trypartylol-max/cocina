@@ -43,5 +43,5 @@
 - La ficha de un producto (tocar la fila) muestra la **receta sugerida** completa: ingredientes que tienes/faltan, pasos, "Agregar lo que falta" y "Cociné esto". En la fila de "Usar primero" el nombre de la receta quedaba cortado.
 
 ## 2026-12-08 — Receta sugerida plegada
-- En la ficha del producto la receta sugerida queda plegada en una línea ("👨‍🍳 Receta sugerida · nombre ›"); se abre al tocarla.
+- En la ficha del producto la receta sugerida queda plegada en una línea ("👨‍🍳 nombre de la receta ›"); se abre al tocarla.
 - Al abrirla: nombre completo en la línea de arriba (sin repetirlo), tipo y minutos, ingredientes, pasos como texto limpio, y dos botones en fila — **✓ Cociné esto** (verde) y **🛒 Agregar faltantes** —; "Quitar receta" pasa a un enlace pequeño.
