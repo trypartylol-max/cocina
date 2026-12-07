@@ -160,12 +160,14 @@ function classify(name) {
 }
 
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Resultado de búsqueda en casa: fila compacta como el inventario (nombre legible); tocarla abre la ficha con todas las acciones.
+const invRowQ=i=>'<div class="item" data-irow="'+esc(i.id)+'"><div class="it"><div class="n">'+esc(i.n)+(i.tipo==='Sobra'?'<span class="pill sobra">sobra</span>':'')+(i.usar?' <span class="uz">⚡</span>':'')+'</div><div class="m">'+esc(i.ubi)+' · '+(i.vence?'vence '+fdate(i.vence):'sin caducidad')+(i.nota?' · '+esc(i.nota):'')+'</div></div><div class="acts"><button class="a dots c'+(i.cant||'Lleno')+'" data-cant="'+esc(i.id)+'" data-v="'+({Lleno:'Medio',Medio:'Poco',Poco:'Lleno'}[i.cant]||'Poco')+'" title="Cantidad en casa: '+esc((i.cant||'Lleno').toLowerCase())+'">'+cantDots(i.cant)+'</button><button class="a in" data-s="Consumido" data-id="'+esc(i.id)+'" title="Consumido">✓</button><button class="a out" data-s="Desperdiciado" data-id="'+esc(i.id)+'" title="Se perdió / se botó">✕</button></div></div>';
 function searchRender(){
   const raw=($('q').value||'').trim(),nq=norm(raw),box=$('qRes');
   if(!nq||!D){box.hidden=true;box.innerHTML='';return}
   const inv=D.inv.filter(i=>norm(i.n).includes(nq)||norm(i.cat).includes(nq)),rec=D.rec.filter(r=>norm(r.n).includes(nq)||r.ing.some(x=>norm(x).includes(nq))),com=D.compras.filter(c=>norm(c.n).includes(nq));
   let h='';
-  if(inv.length)h+=grpO('q:casa','En casa',inv.length,inv.map(i=>invRow(i,i=>A.cant(i)+A.usar(i)+A.acabo(i)+A.ok(i)+A.bad(i))).join(''));
+  if(inv.length)h+=grpO('q:casa','En casa',inv.length,inv.map(invRowQ).join(''));
   if(com.length)h+=grpO('q:comp','En la lista de compras',com.length,com.map(c=>'<div class="item"><button class="chk" data-comp="'+esc(c.id)+'" title="Comprado"></button><div class="it"><div class="n">'+esc(c.n)+'</div></div></div>').join(''));
   if(!inv.length&&!com.length)h+='<div class="item"><div class="it"><div class="n">No tienes “'+esc(raw)+'”</div></div><div class="acts"><button class="a" data-addq="'+esc(raw)+'">+ a compras</button></div></div>';
   if(rec.length)h+=grpO('q:rec','Recetas',rec.length,rec.map(recRow).join(''));
