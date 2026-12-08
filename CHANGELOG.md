@@ -45,3 +45,13 @@
 ## 2026-12-08 — Receta sugerida plegada
 - En la ficha del producto la receta sugerida queda plegada en una línea ("👨‍🍳 nombre de la receta ›"); se abre al tocarla.
 - Al abrirla: nombre completo en la línea de arriba (sin repetirlo), tipo y minutos, ingredientes, pasos como texto limpio, y dos botones en fila — **✓ Cociné esto** (verde) y **🛒 Agregar faltantes** —; "Quitar receta" pasa a un enlace pequeño.
+
+## 2026-12-08 — Auditoría
+- **Fechas:** las filas nuevas salían como `12/7/2026`; ahora toda fila nueva lleva formato `yyyy-mm-dd` y se normalizaron 581 celdas.
+- **Pasos de recetas en el móvil:** ya no salen en una caja gris (el CSS del botón "⋯" usaba la clase `.more`; ahora `#aMore`).
+- **Guardado a prueba de mala señal:** cola local con reintentos cada 15 s, al volver la conexión o al abrir la app; muestra "N por guardar".
+- **⏳ con límite:** se cuentan las extensiones (`Extensiones`); desde la 2.ª la ficha pregunta "¿de verdad sigue ahí y bueno?".
+- **🧹 Repasar casa:** botón en Inventario con lo que lleva tiempo sin confirmar (perecederos 7 días, resto 21, congelador no); "Sigue", "se acabó" o ✕, y "Todo lo demás sigue". Columna `Revisado`.
+- **Cociné esto** marca la receta como Probada.
+- **Captura por Siri** sin abrir la app (ver CLAUDE.md).
+- Datos: Pollo para nagets → nuggets, Ful → Conservas, Aire comprimido → Productos de cocina, menú viejo borrado, hoja Panel (AppSheet) borrada, `limpiezaV1` fuera del código. Backend versión 29. Respaldo: "Cocina · Inventario v1 — respaldo 2026-12-08".
