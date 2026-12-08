@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612080110">
+<meta name="cocina-v" content="202612082330">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -188,7 +188,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .a.fz{opacity:.45;min-width:34px}
 .a.fz:hover{opacity:1}
 .a.fz.on{opacity:1;color:var(--gold);border-color:#4a3c1c}
-.more{display:none}
+#aMore{display:none}
 .k .ls{display:none}
 .tabs{display:none}
 .mes{margin-top:14px;padding:14px 20px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);font-size:14px;color:var(--dim)}
@@ -221,8 +221,8 @@ details.g>summary{user-select:none;-webkit-user-select:none}
   .addbar{flex-wrap:nowrap;padding:8px;gap:8px}
   #aIng{flex:1 1 auto}#aTipo,#aCant,#aNota{display:none}
   .addbar.open{flex-wrap:wrap}.addbar.open #aIng{flex:1 1 100%}.addbar.open #aTipo{display:block;flex:1 1 40%}.addbar.open #aCant{display:block;flex:1 1 25%}.addbar.open #aNota{display:block;flex:1 1 100%}
-  .more{display:grid;place-items:center;flex:0 0 46px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink2);font-size:20px;cursor:pointer}
-  .addbar.open .more{color:var(--ink);border-color:#2f3640}
+  #aMore{display:grid;place-items:center;flex:0 0 46px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink2);font-size:20px;cursor:pointer}
+  .addbar.open #aMore{color:var(--ink);border-color:#2f3640}
   .mes{padding:12px 16px}
 }
 .rto{color:var(--gold)}
@@ -250,6 +250,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .rs-p{margin:12px 0 0;font-size:14px;line-height:1.55;color:var(--ink2)}
 .rs-a{display:flex;gap:8px;margin-top:14px}#shB .rs-a .a{flex:1;min-width:0;height:40px;margin:0;font-size:13px;text-align:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rs-a .a.in{color:var(--in);border-color:color-mix(in srgb,var(--in) 45%,var(--line));background:color-mix(in srgb,var(--in) 10%,var(--card2))}
+.a.rep{width:100%;height:42px;margin:4px 0 10px;color:var(--gold);border-color:#4a3c1c;text-align:center}.warn{font-size:13px;color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:10px;padding:9px 12px;margin:0 0 8px}.rhint{color:var(--faint);font-size:13px;margin-bottom:8px}#shB .go3{width:100%;height:42px;margin-top:12px}
 .rs-x{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--faint);font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .mvc{width:100%;height:42px;margin-bottom:12px;background:#151a20;color:var(--ink);border:1px solid #2f3640;border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 #shB .isel{flex-wrap:wrap}.rnb{width:100%;height:40px;margin-bottom:12px}.rnp{font-size:12px;color:var(--faint);opacity:.6}[data-rn]{cursor:pointer}#shB .isel .a{min-width:calc(50% - 4px)}
@@ -339,7 +340,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
   <section class="grid">
     <div class="col" data-col="casa"><div class="colh">🏠 Casa</div>
       <div class="card" id="cUrg" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">⏰</span>Usar primero</span> <small id="hoyFecha"></small></h2><div class="peek" id="pk_cUrg"></div><div class="hint">Lo que vence pronto. <b class="lg r">rojo</b> = hoy o vencido · <b class="lg y">ámbar</b> = 1–2 días · ✓ lo usaste · ✕ se perdió</div><div id="urg"></div><button class="a clr" id="urgClr" type="button" hidden></button></div>
-      <div class="card" id="cDesp" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">📦</span>Inventario</span> <small id="dN"></small></h2><div class="peek" id="pk_cDesp"></div><div class="hint">Todo lo que tienes. ⚡ = usar primero · el botón de cantidad cambia lleno → medio → poco.</div><div class="seg" id="invMode"><button type="button" data-mode="lugar">Por lugar</button><button type="button" data-mode="tipo">Por tipo</button></div><div class="invf" id="invF"></div><div id="desp"></div></div>
+      <div class="card" id="cDesp" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">📦</span>Inventario</span> <small id="dN"></small></h2><div class="peek" id="pk_cDesp"></div><div class="hint">Todo lo que tienes. ⚡ = usar primero · el botón de cantidad cambia lleno → medio → poco.</div><div id="rep"></div><div class="seg" id="invMode"><button type="button" data-mode="lugar">Por lugar</button><button type="button" data-mode="tipo">Por tipo</button></div><div class="invf" id="invF"></div><div id="desp"></div></div>
     </div>
     <div class="col" data-col="compras"><div class="colh">🛒 Compras</div>
       <div class="card" id="cFlash" data-tab="compras"><h2 class="tog"><span class="ht"><span class="hi">⚡</span>Compras flash</span> <small id="fN"></small></h2><div class="peek" id="pk_cFlash"></div><div class="hint">Lo que necesitas pronto. Se eligen desde Compras con ⚡.</div><div id="flash"></div></div>
@@ -361,7 +362,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 <div class="login" id="login" hidden><div class="box"><h2>🍳 Cocina</h2><p>Entra con tu cuenta de Google de SHAAH para ver tu inventario.</p><button id="loginBtn" type="button">Entrar con Google</button><div class="err" id="loginErr"></div></div></div>
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="config.js"></script>
-<script src="api.js?v=4572c41b"></script>
-<script src="app.js?v=2f89e40e"></script>
+<script src="api.js?v=33f95b36"></script>
+<script src="app.js?v=2abbb7de"></script>
 </body>
 </html>

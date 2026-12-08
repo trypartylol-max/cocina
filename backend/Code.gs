@@ -17,7 +17,8 @@ function doPost(e) {
   let out;
   try {
     const b = JSON.parse(e.postData.contents);
-    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar };
+    if (b.key != null) return ContentService.createTextOutput(capturaKeyOk_(b.key) ? capturar(String(b.texto || '')) : 'Clave no válida').setMimeType(ContentService.MimeType.TEXT);
+    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar };
     if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' };
     else if (!Object.prototype.hasOwnProperty.call(API, b.fn)) out = { ok: false, error: 'función no permitida' };
     else out = { ok: true, data: API[b.fn].apply(null, b.args || []) };
@@ -60,7 +61,12 @@ function rowOf_(sh, id) {
 }
 function get_(name, id, col) { const sh = sh_(name), h = hdr_(sh), r = rowOf_(sh, id); return sh.getRange(r, h.indexOf(col) + 1).getValue(); }
 function set_(name, id, obj) { const sh = sh_(name), h = hdr_(sh), r = rowOf_(sh, id); Object.keys(obj).forEach(k => sh.getRange(r, h.indexOf(k) + 1).setValue(obj[k])); }
-function append_(name, obj) { const sh = sh_(name), h = hdr_(sh); sh.appendRow(h.map(k => obj[k] !== undefined ? obj[k] : '')); }
+const FECHAS_ = /^(Fecha|Usar_antes|Vence_nuevo|Revisado)/;
+function append_(name, obj) {
+  const sh = sh_(name), h = hdr_(sh); sh.appendRow(h.map(k => obj[k] !== undefined ? obj[k] : ''));
+  const r = sh.getLastRow(); h.forEach((k, j) => { if (FECHAS_.test(k)) sh.getRange(r, j + 1).setNumberFormat('yyyy-mm-dd'); });
+}
+function fechaCol_(name, col) { ensureCol_(name, col); const sh = sh_(name), j = hdr_(sh).indexOf(col) + 1; sh.getRange(2, j, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('yyyy-mm-dd'); }
 function rows_(name) {
   const sh = sh_(name);
   const v = sh.getDataRange().getValues();
@@ -96,7 +102,7 @@ function getData() {
   const inv = invAll.filter(o => !o.Salida).map(o => {
     const x = o.Vence_nuevo ? asDate_(o.Vence_nuevo) : null, v0 = x || vence_(o), u = o.Usar_antes ? asDate_(o.Usar_antes) : null;
     const v = u && (!v0 || u < v0) ? u : v0, dias = v ? Math.round((v - t) / 864e5) : null;
-    return { id: o.ID, n: o.Ingrediente, cat: o.Categoria, tipo: o.Tipo, ubi: o.Ubicacion, cant: o.Cantidad, nota: o.Nota, entrada: ymd_(o.Fecha_entrada), v0: v0 ? ymd_(v0) : '', usar: u ? ymd_(u) : '', vence: v ? ymd_(v) : '', dias, urg: urg_(dias) };
+    return { id: o.ID, n: o.Ingrediente, cat: o.Categoria, tipo: o.Tipo, ubi: o.Ubicacion, cant: o.Cantidad, nota: o.Nota, entrada: ymd_(o.Fecha_entrada), v0: v0 ? ymd_(v0) : '', usar: u ? ymd_(u) : '', vence: v ? ymd_(v) : '', dias, urg: urg_(dias), ext: Number(o.Extensiones) || 0, rev: o.Revisado ? ymd_(o.Revisado) : '' };
   });
   const have = new Set(inv.map(i => i.n)), urgent = new Set(inv.filter(i => ['Vencido', 'Crítico', 'Por vencer'].includes(i.urg)).map(i => i.n));
   const rec = rows_('Recetas').rows.filter(r => r.Estado !== 'Descartada').map(r => {
@@ -139,9 +145,15 @@ function ensureCol_(name, col) { const sh = sh_(name), h = hdr_(sh); if (h.index
 // Todavía está bueno: nueva fecha de vencimiento (reemplaza la calculada) y quita el "usar pronto".
 function extender(id, ymd) {
   ensureCol_('Inventario', 'Vence_nuevo');
-  const o = { Vence_nuevo: ymd ? new Date(ymd + 'T00:00:00') : '' };
+  ensureCol_('Inventario', 'Extensiones');
+  const o = { Vence_nuevo: ymd ? new Date(ymd + 'T00:00:00') : '', Extensiones: (Number(get_('Inventario', id, 'Extensiones')) || 0) + 1 };
   if (hdr_(sh_('Inventario')).includes('Usar_antes')) o.Usar_antes = '';
   set_('Inventario', id, o); return 'ok';
+}
+// Repasar la casa: "sigue ahí" (deja de salir en el repaso por un tiempo).
+function revisar(ids) {
+  fechaCol_('Inventario', 'Revisado');
+  (ids || []).forEach(id => set_('Inventario', id, { Revisado: today_() })); return 'ok';
 }
 function salidaMany(list) { (list || []).forEach(a => salida(a[0], a[1], a[2])); return 'ok'; }
 function setFlashMany(ids, on) { ensureCol_('Lista_de_Compras', 'Flash'); (ids || []).forEach(id => set_('Lista_de_Compras', id, { Flash: !!on })); return 'ok'; }
@@ -201,6 +213,7 @@ function ensureCat_(ing) {
 }
 function addInventario(ing, cant, nota, sobra, iid) {
   ing = String(ing || '').trim(); if (!ing) throw new Error('Falta el ingrediente');
+  if (iid && rows_('Inventario').rows.some(o => o.ID === iid)) return 'ok'; // reintento de algo que ya entró
   let c;
   const sd = sobra ? (Number(sobra) > 0 && Number(sobra) <= 2 ? Number(sobra) : 2) : 0;
   if (sd) c = { Categoria: 'Cocinado', Tipo: 'Sobra', Dias_vida: sd, Ubicacion_habitual: 'Nevera' };
@@ -217,7 +230,8 @@ function comprado(cid, iid) {
 
 function descartarReceta(id) { set_('Recetas', id, { Estado: 'Descartada' }); return 'ok'; }
 function addInventarioMany(list) { (list || []).forEach(a => addInventario(a[0], a[1], a[2], a[3], a[4])); return 'ok'; }
-function cocine(ids, sobraName, dias, iid, cids) {
+function cocine(ids, sobraName, dias, iid, cids, rid) {
+  if (rid) { try { if (get_('Recetas', rid, 'Estado') !== 'Probada') set_('Recetas', rid, { Estado: 'Probada' }); } catch (e) {} }
   (ids || []).forEach((id, k) => { reponer_(id, 'Cocinado', (cids || [])[k]); set_('Inventario', id, { Salida: 'Consumido', Fecha_salida: today_() }); });
   if (sobraName) addInventario(sobraName, 'Lleno', 'Sobra de receta', dias || 2, iid);
   return 'ok';
@@ -255,9 +269,9 @@ function seedRecetasRun_(p) {
 // [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
   ['papel (de )?(flojo|higi[eé]nico|ba[nñ]o)|jab[oó]n de (manos|ba[nñ]o)|champ[uú]|shampoo|acondicionador|pasta de dientes|dental|dientes|cepillo|listerine|enjuague|desodorante|ambientador|toallitas|toalla femenina|toallas? higi|crema corporal|afeitar|נייר טואלט|סבון ידיים|שמפו|מרכך|משחת שיניים|מברשת שיניים|מי פה|דאודורנט|מטהר אוויר|מגבונים', 'Higiene', 'Despensa', '', 'Despensa'],
-  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
+  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|aire comprimido|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
-  ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
+  ['en lata|enlatad|conserva|crema de coco|leche de coco|\\bful\\b|(^|\\s)פול($|\\s)|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
   ['tahini|tehina|טחינה', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['hummus|humus|חומוס מוכן|מטבוחה|matbuja|baba|chatzil|guacamole', 'Salsas y especias', 'Perecedero', 5, 'Nevera'],
   ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|aj[ií] amarillo|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
@@ -265,7 +279,7 @@ const CLS_RULES = [
   ['chocolate|galleta|dulce|caramelo|chips|snack|\\bbamba\\b|bisli|halv|במבה|ביסלי|שוקולד|עוגיות|חלבה|ופל', 'Dulces y snacks', 'Despensa', '', 'Despensa'],
   ['\\bagua\\b|jugo|zumo|soda|cerveza|vino|caf[eé]|\\bt[eé]\\b|kombucha|refresco|\\bcola\\b|coca|מים|מיץ|בירה|יין|קפה|\\bתה\\b|סודה', 'Bebidas', 'Despensa', '', 'Despensa'],
   ['sobra|cocinad|cocido|guiso|\\bsopa\\b', 'Cocinado', 'Sobra', 2, 'Nevera'],
-  ['edamame|\\bful\\b|(^|\\s)פול($|\\s)|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
+  ['edamame|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
   ['pizza|nuggets|schnitzel congel|papas prefrit|bolitas|burekas|bureka|schnitzel|shnitzel|malawach|jachnun|ziva|בורקס|מלאווח|ג.חנון|שניצל', 'Congelados listos', 'Congelado', '', 'Congelador'],
   ['pollo|\\bres\\b|carne|molida|steak|bife|salm[oó]n|at[uú]n|pescado|brisket|tu[eé]tano|kebab|shawarma|hamburguesa|pavo|cordero|merguez|ternera|camar[oó]n|עוף|בשר|דג|סלמון|טונה|הודו|כבש|שווארמה|קבב|המבורגר', 'Carnes y pescados', 'Perecedero', 2, 'Nevera'],
   ['queso|manchego|amsterdam|parmesan|mozzarella|gouda|brie|feta|ricotta|halloumi|emmental|leche|yog|labneh|leben|lebe|cottage|crema|mantequilla|ghee|huevo|gvina|tzfat|bulgar|גבינה|חלב|יוגורט|לבנה|לבן|קוטג|שמנת|חמאה|ביצ|מעדן|אשל|גיל', 'Lácteos y huevos', 'Perecedero', 7, 'Nevera'],
@@ -426,69 +440,6 @@ function avisoCalendario(manual) {
   PropertiesService.getScriptProperties().setProperty('AVISO_EVT', ev.getId());
 }
 
-// ===== Limpieza de datos (29-nov-2026). Se ejecuta una vez desde el editor: limpiezaV1 =====
-// Fechas: una sola zona (Israel) y formato yyyy-mm-dd. Nombres: sin duplicados ni minúsculas sueltas.
-// "Hogar" se reparte en Higiene / Productos de cocina. Origen de compras: Se acabó / Se perdió / Manual / Habitual / Receta.
-// Las recetas usan los mismos nombres que el catálogo.
-const RENOMBRAR_V1_ = [['tomate', 'Tomate'], ['jerusalem artichoke', 'Topinambur'], ['yogur pro', 'Yogur pro'], ['carne', 'Carne'], ['batata chips', 'Batata chips'], ['salmon congelado', 'Salmón congelado'], ['ful', 'Ful'], ['limon', 'Limón'], ['berenjena', 'Berenjena']];
-function limpiezaV1() {
-  const log = [], tzOld = ss_().getSpreadsheetTimeZone();
-  log.push('Zona de la hoja: ' + tzOld + ' → ' + TZ);
-  // 1) Fechas
-  const COLS = { Inventario: ['Fecha_entrada', 'Fecha_vence', 'Fecha_salida', 'Usar_antes', 'Vence_nuevo'], Lista_de_Compras: ['Fecha_agregado'], Menu_y_Opciones: ['Fecha'] };
-  const toYmd = v => {
-    if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd'); // así las lee la app
-    const t = String(v || '').trim(); if (!t) return '';
-    let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[1] + '-' + m[2] + '-' + m[3];
-    m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2);
-    return null;
-  };
-  const pend = [];
-  Object.keys(COLS).forEach(name => {
-    const sh = sh_(name), v = sh.getDataRange().getValues(), h = v[0];
-    COLS[name].forEach(col => {
-      const k = h.indexOf(col); if (k < 0 || v.length < 2) return;
-      pend.push([sh, k, v.slice(1).map(r => { const y = toYmd(r[k]); return y === null ? r[k] : y; })]);
-    });
-  });
-  if (tzOld !== TZ) ss_().setSpreadsheetTimeZone(TZ);
-  let nf = 0;
-  pend.forEach(([sh, k, ys]) => {
-    sh.getRange(2, k + 1, ys.length, 1).setValues(ys.map(y => [/^\d{4}-\d{2}-\d{2}$/.test(y) ? new Date(y + 'T00:00:00') : y]));
-    sh.getRange(2, k + 1, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('yyyy-mm-dd');
-    nf += ys.length;
-  });
-  log.push('Fechas normalizadas: ' + nf + ' celdas');
-  // 2) Nombres duplicados o en minúscula
-  RENOMBRAR_V1_.forEach(([a, b]) => {
-    if (!rows_('Catalogo').rows.some(c => c.Ingrediente === a)) return;
-    const viejoUbi = (rows_('Inventario').rows.find(o => o.Ingrediente === a && !o.Salida) || {}).Ubicacion;
-    renombrar(a, b);
-    const C = rows_('Catalogo');
-    C.rows.filter(c => c.Ingrediente === a).map(c => c._r).sort((x, y) => y - x).forEach(r => C.sh.deleteRow(r));
-    if (viejoUbi) { const D = rows_('Catalogo'), c = D.rows.find(x => x.Ingrediente === b); if (c) D.sh.getRange(c._r, D.h.indexOf('Ubicacion_habitual') + 1).setValue(viejoUbi); }
-    const R = rows_('Recetas'), ii = R.h.indexOf('Ingredientes');
-    R.rows.forEach(r => { const L = split_(r.Ingredientes); if (L.includes(a)) R.sh.getRange(r._r, ii + 1).setValue(L.map(x => x === a ? b : x).join(' , ')); });
-    log.push(a + ' → ' + b);
-  });
-  // Ful: verdura congelada, como el edamame
-  { const C = rows_('Catalogo'), c = C.rows.find(x => x.Ingrediente === 'Ful');
-    if (c && c.Categoria === 'Otro') { C.sh.getRange(c._r, C.h.indexOf('Categoria') + 1).setValue('Verduras'); C.sh.getRange(c._r, C.h.indexOf('Tipo') + 1).setValue('Congelado'); C.sh.getRange(c._r, C.h.indexOf('Ubicacion_habitual') + 1).setValue('Congelador'); } }
-  // 3) Hogar → Higiene / Productos de cocina (catálogo e inventario)
-  ['Catalogo', 'Inventario'].forEach(name => {
-    const d = rows_(name), ci = d.h.indexOf('Categoria');
-    d.rows.filter(o => o.Categoria === 'Hogar').forEach(o => { const k = classify(o.Ingrediente).cat; d.sh.getRange(o._r, ci + 1).setValue(k === 'Hogar' || k === 'Otro' ? 'Productos de cocina' : k); });
-  });
-  // 4) Origen de compras
-  { const L = rows_('Lista_de_Compras'), oi = L.h.indexOf('Origen'); let n = 0;
-    L.rows.forEach(c => { if (c.Origen === 'Consumido' || c.Origen === 'Cocinado') { L.sh.getRange(c._r, oi + 1).setValue('Se acabó'); n++; } });
-    log.push('Origen corregido: ' + n); }
-  // 5) Ingredientes de recetas que faltan en el catálogo
-  { const nuevos = []; rows_('Recetas').rows.forEach(r => split_(r.Ingredientes).forEach(x => { if (!rows_('Catalogo').rows.some(c => c.Ingrediente === x)) { ensureCat_(x); nuevos.push(x); } }));
-    log.push('Al catálogo desde recetas: ' + (nuevos.join(', ') || 'nada')); }
-  const out = log.join('\n'); Logger.log(out); return out;
-}
-
 // ===== Carga rápida para Claude =====
 // Claude pega los datos en claudeCargar y la ejecuta desde el editor (no pasa por la web, no necesita login).
 // Formato: { recetas: [{Nombre, Tipo_comida, Ingredientes: 'A , B', Pasos_notas, Tiempo_min, Fuente}], compras: ['Producto', ...], casa: [['Producto', 'Lleno'|'Medio'|'Poco', 'nota']] }
@@ -509,4 +460,62 @@ function cargar_(d) {
   (d.compras || []).forEach(n => { addCompra(n); out.push('Compra: ' + n); });
   (d.casa || []).forEach(a => { addInventario(a[0], a[1] || 'Lleno', a[2] || ''); out.push('Casa: ' + a[0]); });
   return out.join('\n') || 'Nada que cargar';
+}
+
+// ===== Captura rápida sin abrir la app (Atajo de Siri) =====
+// POST {key, texto}. La clave vive en Propiedades del script (CAPTURA_KEY); responde texto plano para que Siri lo lea.
+function capturaKeyOk_(k) { const real = PropertiesService.getScriptProperties().getProperty('CAPTURA_KEY'); return !!real && String(k) === real; }
+function capturaClave() { // ejecutar desde el editor: crea la clave si falta y la muestra en el log
+  const P = PropertiesService.getScriptProperties(); let k = P.getProperty('CAPTURA_KEY');
+  if (!k) { k = Utilities.getUuid().replace(/-/g, ''); P.setProperty('CAPTURA_KEY', k); }
+  Logger.log(k); return k;
+}
+function nrm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.!?¿¡]/g, '').replace(/\s+/g, ' ').trim(); }
+function cap_(s) { s = String(s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function partes_(s) { return String(s).split(/\s*(?:,|;|\sy\s|\se\s)\s*/).map(x => x.replace(/^(de |del |el |la |los |las |un |una |unos |unas |mas |más |algo de |un poco de )+/i, '').trim()).filter(Boolean); }
+// Nombre canónico: busca en casa, en compras y en el catálogo (exacto, luego "empieza por", luego "contiene").
+function nombre_(q, lista) {
+  const n = nrm_(q); if (!n) return null;
+  const sing = x => x.replace(/(es|s)$/, '');
+  const L = lista.map(x => ({ x, k: nrm_(x) }));
+  return (L.find(o => o.k === n) || L.find(o => sing(o.k) === sing(n)) || L.find(o => o.k.startsWith(n + ' ')) || L.find(o => o.k.includes(n)) || L.find(o => n.includes(o.k) && o.k.length > 2) || {}).x || null;
+}
+const CAP_ = [
+  ['acabo', /^(?:se (?:me |nos )?(?:acabo|acabaron|termino|terminaron)|ya no (?:hay|queda|quedan)|no (?:hay|queda|quedan) (?:mas )?|me quede sin|nos quedamos sin|נגמר|נגמרו|אין יותר)\s*(.+)$/],
+  ['compra', /^(?:compra(?:r)?|anota(?:r)?|apunta(?:r)?|agrega(?:r)? a (?:la lista|compras)|hay que comprar|necesito|falta|faltan|a compras|לקנות|צריך לקנות|קנה)\s+(.+)$/],
+  ['sobra', /^(?:sobro|sobraron|quedo|quedaron|guarde|hay sobra de)\s+(.+)$/],
+  ['bota', /^(?:bote|tire|se (?:me )?(?:dano|danaron|pudrio|pudrieron|perdio|perdieron|vencio|vencieron)|se echo a perder|זרקתי|התקלקל)\s+(.+)$/],
+  ['comi', /^(?:me comi|comi|use|gaste|cocine con|me tome|tome|me termine)\s+(.+)$/],
+  ['casa', /^(?:compre|traje|llego|llegaron|tengo|agrega|anade|קניתי|יש)\s+(.+)$/]
+];
+function capturar(texto) {
+  const t = nrm_(texto); if (!t) return 'No escuché nada.';
+  let tipo = null, resto = '';
+  for (const [k, re] of CAP_) { const m = t.match(re); if (m) { tipo = k; resto = m[1]; break; } }
+  if (!tipo) { tipo = 'compra'; resto = t; } // por defecto: a la lista de compras
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const inv = rows_('Inventario').rows.filter(o => !o.Salida), L = rows_('Lista_de_Compras').rows.filter(c => !isTrue_(c.Comprado)), cat = rows_('Catalogo').rows.map(c => c.Ingrediente);
+    const out = [];
+    partes_(resto).forEach(q => {
+      const enCasa = n => inv.filter(o => o.Ingrediente === n);
+      if (tipo === 'acabo' || tipo === 'comi' || tipo === 'bota') {
+        const pool = inv.filter(o => tipo !== 'acabo' || o.Tipo !== 'Sobra').map(o => o.Ingrediente);
+        const n = nombre_(q, pool), it = n ? enCasa(n).filter(o => tipo !== 'acabo' || o.Tipo !== 'Sobra') : [];
+        if (!it.length) { if (tipo === 'acabo') { const c = nombre_(q, cat) || cap_(q); addCompra(c); out.push(c + ' → compras'); } else out.push(cap_(q) + ': no estaba en casa'); return; }
+        const o = it[0];
+        if (tipo === 'acabo') seAcabo(o.ID); else salida(o.ID, tipo === 'bota' ? 'Desperdiciado' : 'Consumido');
+        out.push(o.Ingrediente + (tipo === 'bota' ? ' botado' : tipo === 'comi' ? ' consumido' : ' se acabó') + (o.Tipo === 'Sobra' ? '' : ' → compras'));
+      } else if (tipo === 'compra') {
+        const c = nombre_(q, cat) || cap_(q); addCompra(c); out.push(c + ' → compras');
+      } else if (tipo === 'sobra') {
+        const c = cap_(q); addInventario(c, 'Lleno', 'Sobra', 2); out.push(c + ': sobra, 2 días');
+      } else if (tipo === 'casa') {
+        const pend = nombre_(q, L.map(c => c.Ingrediente));
+        if (pend) { const c = L.find(x => x.Ingrediente === pend); comprado(c.ID); out.push(pend + ' comprado → casa'); }
+        else { const c = nombre_(q, cat) || cap_(q); addInventario(c, 'Lleno', ''); out.push(c + ' → casa'); }
+      }
+    });
+    return out.length ? out.join('. ') + '.' : 'No entendí qué producto.';
+  } finally { lock.releaseLock(); }
 }

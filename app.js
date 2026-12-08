@@ -19,13 +19,16 @@ const gi=k=>'<span class="gi">'+(ICO[k]||'•')+'</span>';
 const grpH=(k,n)=>'<div class="grp">'+gi(k)+esc(k)+(n!=null?' <span class="gc">· '+n+'</span>':'')+'</div>';
 const grpO=(key,title,count,inner)=>'<details class="g" data-gs="'+esc(key)+'"'+(UI.shut[key]?'':' open')+'><summary>'+gi(title)+esc(title)+'<span class="cnt">'+(count!=null?count:'')+'</span></summary>'+inner+'</details>';
 const grpBox=(key,title,count,tags,inner)=>'<details class="g" data-g="'+esc(key)+'"'+(UI.open[key]?' open':'')+'><summary>'+gi(title)+esc(title)+(tags||'')+'<span class="cnt">'+count+'</span></summary>'+inner+'</details>';
-let D=null, pending=0, Q=Promise.resolve();
+let D=null, pending=0;
+// Cola de guardado: sobrevive a cerrar la app y se reintenta sin conexión.
+const OUTK='cocina_out_v1';let OUT=(()=>{try{return JSON.parse(localStorage.getItem(OUTK))||[]}catch(e){return []}})(),flushing=false,retryT=null;
+const saveOut=()=>{try{localStorage.setItem(OUTK,JSON.stringify(OUT))}catch(e){}};
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=(ymd,n)=>{const d=new Date(ymd+'T00:00:00');d.setDate(d.getDate()+Number(n));return fmt(d)};
 const diff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
 const newId=p=>p+'-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,4).toUpperCase();
 function toast(t,u){const e=$('toast');e.innerHTML=esc(t)+(u?'<button class="ub" id="undoB" type="button">Deshacer</button>':'');e.classList.add('on');e.classList.toggle('act',!!u);clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on','act'),u?5000:1600)}
-function busy(txt){$('dot').classList.toggle('off',pending>0||!!txt);$('status').textContent=txt||(pending?'guardando…':'al día')}
+function busy(txt){$('dot').classList.toggle('off',pending>0||OUT.length>0||!!txt);$('status').textContent=txt||(pending?'guardando…':OUT.length?OUT.length+' por guardar · sin conexión':'al día')}
 function derive(){
   const t=fmt(new Date()); D.hoy=t;
   D.inv.forEach(i=>{if(i.v0===undefined)i.v0=i.vence||'';i.vence=(i.usar&&(!i.v0||i.usar<i.v0))?i.usar:i.v0;i.dias=i.vence?diff(i.vence,t):null});
@@ -42,15 +45,19 @@ function later(snap,fn,...args){commit();pending++;busy();UNDO={snap,fn,args,t:s
 function undo(){if(!UNDO)return;clearTimeout(UNDO.t);D=JSON.parse(UNDO.snap);UNDO=null;pending--;busy();closeSheet();apply('Deshecho');save()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')commit()});
 window.addEventListener('pagehide',commit);
-function srv(fn,...args){
-  pending++;busy();
-  Q=Q.then(()=>new Promise(res=>GS()
-    .withSuccessHandler(()=>{pending--;busy();res()})
-    .withFailureHandler(e=>{pending--;busy();toast('No se guardó: '+e.message);res();load()})[fn](...args)));
+function srv(fn,...args){OUT.push({fn,args});saveOut();flush()}
+function flush(){
+  if(flushing||!OUT.length){busy();return}
+  flushing=true;pending++;busy();const op=OUT[0];
+  GS().withSuccessHandler(()=>{OUT.shift();saveOut();flushing=false;pending--;busy();flush()})
+    .withFailureHandler(e=>{flushing=false;pending--;
+      if(e.net){busy();clearTimeout(retryT);retryT=setTimeout(flush,15000);return} // sin red: queda en la cola
+      OUT.shift();saveOut();busy();toast('No se guardó: '+e.message);load();flush()})[op.fn](...op.args);
 }
+addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush()});
 function load(){
   if(!D)busy('cargando…');
-  GS().withSuccessHandler(d=>{if(pending)return;D=d;apply();busy()}).withFailureHandler(e=>{busy('sin conexión');toast(e.message)}).getData();
+  GS().withSuccessHandler(d=>{if(pending||OUT.length)return;D=d;apply();busy()}).withFailureHandler(e=>{busy('sin conexión');toast(e.message)}).getData();
 }
 function badge(i){
   if(i.dias==null) return '<div class="badge">—</div>';
@@ -61,6 +68,8 @@ function badge(i){
 function fdate(s){if(!s)return'';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})}
 // Receta que mejor usa un ingrediente
 const recFor=n=>D.rec.filter(r=>r.ing.includes(n)).sort((a,b)=>a.faltan.length-b.faltan.length||b.score-a.score)[0];
+// Repaso: lo que lleva tiempo en casa sin que nadie confirme que sigue ahí (perecederos 7 días, el resto 21; el congelador no).
+const stale=i=>{if(i.ubi==='Congelador')return false;const base=[i.entrada,i.rev].filter(Boolean).sort().pop();return !!base&&diff(D.hoy||fmt(new Date()),base)>=((i.tipo==='Perecedero'||i.tipo==='Sobra')?7:21)};
 const cantDots=c=>({Lleno:'●●●',Medio:'●●○',Poco:'●○○'}[c]||'●●●');
 const recOkList=()=>D.rec.filter(r=>r.faltan.length<=1).sort((a,b)=>a.faltan.length-b.faltan.length||b.score-a.score);
 const faltaTag=r=>!r.faltan.length?'<span class="st ok">Tienes todo</span>':r.faltan.length===1?'<span class="st y">Falta 1</span>':'<span class="st">Faltan '+r.faltan.length+'</span>';
@@ -94,6 +103,7 @@ function render(){
   inv.filter(i=>!UI.invF||i.ubi===UI.invF).forEach(i=>{const k=UI.invF?(i.cat||'Otro'):(i.ubi||'Otro');(g[k]=g[k]||[]).push(i)});
   document.querySelectorAll('#invMode button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(UI.inv||'lugar')));
   $('dN').textContent=inv.length+' cosas';
+  {const n=inv.filter(stale).length;$('rep').innerHTML=n?'<button class="a rep" data-rep="1">🧹 Repasar casa · '+n+' sin revisar</button>':''}
   $('desp').innerHTML=UI.invF?Object.keys(g).sort((a,b)=>a.localeCompare(b,'es')).map(k=>grpH(k,g[k].length)+g[k].sort((a,b)=>a.n.localeCompare(b.n)).map(invRow2).join('')).join(''):Object.keys(g).sort(UI.invF?((a,b)=>a.localeCompare(b,'es')):((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99))).map(u=>grpBox('desp:'+(UI.inv||'lugar')+':'+u,u,g[u].length,(g[u].some(i=>i.dias!=null&&i.dias<=2)?' <span class="tag r">'+g[u].filter(i=>i.dias!=null&&i.dias<=2).length+' urgentes</span>':'')+(g[u].some(i=>i.cant==='Poco')?' <span class="tag y">'+g[u].filter(i=>i.cant==='Poco').length+' poco</span>':''),g[u].sort((a,b)=>a.n.localeCompare(b.n)).map(invRow2).join(''))).join('');
 }
 let KPI=null, COOK=null, ITEM=null, RN='';
@@ -110,7 +120,8 @@ function sheetRender(){
   if(KPI==='cook'){const r=D.rec.find(x=>x.id===COOK)||{n:'',ing:[]};if($('shB').dataset.cook===COOK)return;const items=D.inv.filter(i=>r.ing.includes(i.n));t='Cociné: '+r.n;c='var(--in)';b=(items.length?'<div class="m" style="color:var(--faint);font-size:13px;margin-bottom:6px">Marca lo que usaste (sale de la casa):</div>'+items.map(i=>'<label class="ck"><input type="checkbox" data-ckid="'+esc(i.id)+'"'+((i.tipo==='Perecedero'||i.tipo==='Sobra')&&i.ubi!=='Congelador'?' checked':'')+'><span>'+esc(i.n)+'</span><small>'+esc(i.ubi)+'</small></label>').join(''):'<div class="empty">No hay ingredientes de esta receta en casa.</div>')+'<div class="cookf"><select id="ckS"><option value="">No sobró</option><option value="2" selected>Sobró · 2 días</option><option value="1">Sobró · 1 día</option></select><input id="ckN" value="'+esc(r.n)+'" placeholder="Nombre de la sobra"></div><button class="go2" data-cookok="'+esc(r.id)+'">Listo</button>';$('shT').innerHTML='<i style="--c:'+c+'"></i>'+esc(t);$('shB').innerHTML=b;$('shB').dataset.cook=COOK;return}
   if(KPI==='rn'){if($('shB').dataset.cook==='rn:'+RN)return;$('shT').innerHTML='<i style="--c:var(--dim)"></i>Cambiar nombre';$('shB').innerHTML='<div style="color:var(--faint);font-size:13px;margin-bottom:8px">Cambia en casa y en compras. El nombre viejo deja de volver a compras.</div><input id="rnI" class="mvc" value="'+esc(RN)+'" maxlength="60"><button class="go2" data-rnok="1">Guardar</button>';$('shB').dataset.cook='rn:'+RN;setTimeout(()=>{const x=$('rnI');if(x){x.focus();x.select()}},50);return}
   delete $('shB').dataset.cook;
-  if(KPI==='item'){const i=inv.find(x=>x.id===ITEM);if(!i){closeSheet();return}t=i.n;c='var(--dim)';b='<div class="m" style="color:var(--faint);font-size:13px;margin-bottom:10px">'+esc(i.ubi)+' · '+(i.vence?'vence '+fdate(i.vence):'sin caducidad')+(i.nota?' · '+esc(i.nota):'')+'</div>'+(()=>{const rr=recFor(i.n);return rr?'<details class="rsug"><summary><span>👨‍🍳 <b>'+esc(rr.n)+'</b></span></summary>'+recSug(rr)+'</details>':''})()+'<div class="isel">'+['Lleno','Medio','Poco'].map(v=>'<button class="a'+((i.cant||'Lleno')===v?' on':'')+'" data-cant="'+esc(i.id)+'" data-v="'+v+'">'+cantDots(v)+' '+v.toLowerCase()+'</button>').join('')+'</div><div class="il">Todavía está bueno · vence en…</div><div class="isel">'+[[1,'1 día'],[2,'2 días'],[3,'3 días'],[7,'1 semana']].map(x=>'<button class="a" data-ext="'+esc(i.id)+'" data-n="'+x[0]+'">+'+x[1]+'</button>').join('')+'</div><button class="a rnb" data-rnm="'+esc(i.n)+'">✎ Cambiar nombre</button><div class="il">Lugar</div><div class="isel">'+ORD.map(u=>'<button class="a'+(i.ubi===u?' on':'')+'" data-mvu="'+esc(i.id)+'" data-v="'+u+'">'+ICO[u]+' '+u+'</button>').join('')+'</div><div class="il">Categoría</div><select class="mvc" data-mvc="'+esc(i.id)+'">'+SUPER.concat(['Cocinado','Otro']).map(k=>'<option'+(i.cat===k?' selected':'')+'>'+k+'</option>').join('')+'</select><div class="iacts"><button class="a'+(i.usar?' on':'')+'" data-usar="'+esc(i.id)+'">⚡ '+(i.usar?'Quitar de usar primero':'Usar primero')+'</button><button class="a" data-acabo="'+esc(i.id)+'">Se acabó → compras</button><button class="a in" data-s="Consumido" data-id="'+esc(i.id)+'">✓ Consumido</button><button class="a out" data-s="Desperdiciado" data-id="'+esc(i.id)+'">✕ Se perdió</button></div>';}
+  if(KPI==='item'){const i=inv.find(x=>x.id===ITEM);if(!i){closeSheet();return}t=i.n;c='var(--dim)';b='<div class="m" style="color:var(--faint);font-size:13px;margin-bottom:10px">'+esc(i.ubi)+' · '+(i.vence?'vence '+fdate(i.vence):'sin caducidad')+(i.nota?' · '+esc(i.nota):'')+'</div>'+(()=>{const rr=recFor(i.n);return rr?'<details class="rsug"><summary><span>👨‍🍳 <b>'+esc(rr.n)+'</b></span></summary>'+recSug(rr)+'</details>':''})()+'<div class="isel">'+['Lleno','Medio','Poco'].map(v=>'<button class="a'+((i.cant||'Lleno')===v?' on':'')+'" data-cant="'+esc(i.id)+'" data-v="'+v+'">'+cantDots(v)+' '+v.toLowerCase()+'</button>').join('')+'</div>'+((i.ext||0)>=2?'<div class="warn">Ya lo extendiste '+i.ext+' veces. ¿De verdad sigue ahí y bueno?</div>':'')+'<div class="il">Todavía está bueno · vence en…</div><div class="isel">'+[[1,'1 día'],[2,'2 días'],[3,'3 días'],[7,'1 semana']].map(x=>'<button class="a" data-ext="'+esc(i.id)+'" data-n="'+x[0]+'">+'+x[1]+'</button>').join('')+'</div><button class="a rnb" data-rnm="'+esc(i.n)+'">✎ Cambiar nombre</button><div class="il">Lugar</div><div class="isel">'+ORD.map(u=>'<button class="a'+(i.ubi===u?' on':'')+'" data-mvu="'+esc(i.id)+'" data-v="'+u+'">'+ICO[u]+' '+u+'</button>').join('')+'</div><div class="il">Categoría</div><select class="mvc" data-mvc="'+esc(i.id)+'">'+SUPER.concat(['Cocinado','Otro']).map(k=>'<option'+(i.cat===k?' selected':'')+'>'+k+'</option>').join('')+'</select><div class="iacts"><button class="a'+(i.usar?' on':'')+'" data-usar="'+esc(i.id)+'">⚡ '+(i.usar?'Quitar de usar primero':'Usar primero')+'</button><button class="a" data-acabo="'+esc(i.id)+'">Se acabó → compras</button><button class="a in" data-s="Consumido" data-id="'+esc(i.id)+'">✓ Consumido</button><button class="a out" data-s="Desperdiciado" data-id="'+esc(i.id)+'">✕ Se perdió</button></div>';}
+  if(KPI==='rep'){const l=inv.filter(stale).sort((a,b)=>(a.rev||a.entrada||'').localeCompare(b.rev||b.entrada||''));t='Repasar casa · '+l.length;c='var(--gold)';b=l.length?'<div class="rhint">¿Sigue ahí? Toca <b>Sigue</b>, o sácalo si ya no está.</div>'+l.map(i=>invRow(i,i=>'<button class="a" data-rev="'+esc(i.id)+'">Sigue</button>'+A.acabo(i)+A.bad(i))).join('')+(l.length>1?'<button class="a go3" data-revall="1">✓ Todo lo demás sigue</button>':''):'<div class="empty">Todo revisado. 👌</div>'}
   if(KPI==='urg'){const l=inv.filter(i=>i.dias!=null&&i.dias<=2).sort((a,b)=>a.dias-b.dias);t='Por vencer';c='var(--out)';b=l.map(i=>invRow(i,i=>(i.usar?A.usar(i):'')+A.ok(i)+A.bad(i))).join('')||'<div class="empty">Nada por vencer en los próximos 2 días.</div>'}
   if(KPI==='rec'){const l=recOkList();t='Puedes cocinar ya';c='var(--in)';b=l.map(recRow).join('')||'<div class="empty">Ninguna receta con lo que hay.</div>'}
   if(KPI==='poco'){const l=inv.filter(i=>i.cant==='Poco');t='Queda poco';c='var(--gold)';b=l.length?grouped(l,i=>A.cant(i)+A.usar(i)+A.acabo(i)):'<div class="empty">Nada en poco.</div>'}
@@ -223,11 +234,11 @@ function invLocal(n,cant,nota,sobra){
   return id;
 }
 const ACT={
-  salida(id,tipo){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);const cid=repone(i,tipo==='Consumido'?'Consumido':'Se perdió');rmInv(id);apply((i?i.n+': ':'')+(tipo==='Consumido'?'consumido':'se perdió')+(cid?' → compras':''));later(S,'salida',id,tipo,cid)},
+  salida(id,tipo){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);const cid=repone(i,tipo==='Consumido'?'Se acabó':'Se perdió');rmInv(id);apply((i?i.n+': ':'')+(tipo==='Consumido'?'consumido':'se perdió')+(cid?' → compras':''));later(S,'salida',id,tipo,cid)},
   retirar(n){const S=JSON.stringify(D);D.compras=D.compras.filter(c=>c.n!==n);let k=catOf(n);if(!k){k=Object.assign({n},classify(n));D.cat.push(k)}k.ret=true;apply(n+' retirado: ya no vuelve a compras');later(S,'retirar',n)},
   renombrar(a,b){b=String(b||'').trim().replace(/\s+/g,' ');if(!b||b===a||b.length>60){closeSheet();return}const S=JSON.stringify(D);const old=catOf(a);let k=catOf(b);if(!k){const base=old&&old.cat!=='Cocinado'&&old.tipo!=='Sobra'?{cat:old.cat,tipo:old.tipo,dias:old.dias,ubi:old.ubi}:classify(b);k=Object.assign({n:b},base);D.cat.push(k)}k.ret=false;if(old)old.ret=true;D.inv.forEach(i=>{if(i.n!==a)return;i.n=b;if(i.tipo==='Sobra')i.tipo='Perecedero';if(i.cat==='Cocinado')i.cat=k.cat});const dup=D.compras.some(c=>c.n===b);D.compras=D.compras.filter(c=>!(c.n===a&&dup));D.compras.forEach(c=>{if(c.n===a)c.n=b});closeSheet();apply(a+' → '+b);later(S,'renombrar',a,b)},
   mover(id,ubi,cat){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);if(!i)return;ubi=ubi||i.ubi;cat=cat||i.cat;if(ubi===i.ubi&&cat===i.cat)return;i.ubi=ubi;i.cat=cat;let k=catOf(i.n);if(!k){k=Object.assign({n:i.n},classify(i.n));D.cat.push(k)}k.ubi=ubi;k.cat=cat;apply(i.n+' → '+ubi+' · '+cat);later(S,'mover',id,ubi,cat)},
-  ext(id,n){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);if(!i)return;i.v0=plus(fmt(new Date()),n);i.usar='';closeSheet();apply(i.n+': vence en '+n+(n===1?' día':' días'));later(S,'extender',id,i.v0)},
+  ext(id,n){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);if(!i)return;i.v0=plus(fmt(new Date()),n);i.usar='';i.ext=(i.ext||0)+1;closeSheet();apply(i.n+': vence en '+n+(n===1?' día':' días'));later(S,'extender',id,i.v0)},
   allflash(k){const S=JSON.stringify(D);const ids=D.compras.filter(c=>!c.flash&&(catOf(c.n)||classify(c.n)).cat===k).map(c=>{c.flash=true;return c.id});if(!ids.length)return;apply(ids.length+' a flash');later(S,'setFlashMany',ids,true)},
   clrVenc(){const S=JSON.stringify(D);const l=D.inv.filter(i=>i.dias!=null&&i.dias<0);if(!l.length)return;const list=l.map(i=>[i.id,'Desperdiciado',repone(i,'Se perdió')]);l.forEach(i=>rmInv(i.id));apply(l.length+' vencidos botados → compras');later(S,'salidaMany',list)},
   flash(cid,on){const S=JSON.stringify(D);const c=D.compras.find(x=>x.id===cid);if(!c)return;c.flash=on;apply(c.n+(on?' → flash':' → compras'));later(S,'setFlash',cid,on)},
@@ -237,10 +248,11 @@ const ACT={
   delrec(rid,b){const S=JSON.stringify(D);if(!b.dataset.arm){b.dataset.arm=1;b.textContent='¿Quitar? toca otra vez';setTimeout(()=>{delete b.dataset.arm;b.textContent='Quitar receta'},3000);return}const r=D.rec.find(x=>x.id===rid);D.rec=D.rec.filter(x=>x.id!==rid);apply((r?r.n:'Receta')+' quitada');later(S,'descartarReceta',rid)},
   usar(id){const S=JSON.stringify(D);const i=D.inv.find(x=>x.id===id);if(!i)return;const on=!i.usar;i.usar=on?plus(fmt(new Date()),1):'';apply(i.n+(on?' → usar primero':' ya no es urgente'));later(S,'usarPronto',id,i.usar)},
   cook(rid){COOK=rid;KPI='cook';delete $('shB').dataset.cook;sheetRender();$('sheet').classList.add('on');document.body.style.overflow='hidden'},
-  cookok(rid){const S=JSON.stringify(D);const r=D.rec.find(x=>x.id===rid);const ids=[...document.querySelectorAll('[data-ckid]')].filter(x=>x.checked).map(x=>x.dataset.ckid);const days=$('ckS').value,name=($('ckN').value||'').trim();const cids=ids.map(id=>repone(D.inv.find(x=>x.id===id),'Cocinado'));ids.forEach(rmInv);let iid=null;if(days&&name)iid=invLocal(name,'Lleno','Sobra de receta',days);closeSheet();apply((r?r.n:'Receta')+': '+ids.length+' usados'+(iid?' · sobra guardada':''));later(S,'cocine',ids,days&&name?name:'',Number(days)||0,iid,cids)},
+  cookok(rid){const S=JSON.stringify(D);const r=D.rec.find(x=>x.id===rid);if(r)r.estado='Probada';const ids=[...document.querySelectorAll('[data-ckid]')].filter(x=>x.checked).map(x=>x.dataset.ckid);const days=$('ckS').value,name=($('ckN').value||'').trim();const cids=ids.map(id=>repone(D.inv.find(x=>x.id===id),'Se acabó'));ids.forEach(rmInv);let iid=null;if(days&&name)iid=invLocal(name,'Lleno','Sobra de receta',days);closeSheet();apply((r?r.n:'Receta')+': '+ids.length+' usados'+(iid?' · sobra guardada':''));later(S,'cocine',ids,days&&name?name:'',Number(days)||0,iid,cids,rid)},
   falt(rid){const S=JSON.stringify(D);const r=D.rec.find(x=>x.id===rid);if(!r)return;const l=r.faltan.map(x=>[x,compraLocal(x,'Receta')]).filter(p=>p[1]);apply(l.length?l.length+' a compras':'Ya estaban en la lista');if(l.length)later(S,'addCompras',l)},
   addq(n){const S=JSON.stringify(D);const cid=compraLocal(n,'Manual');if(!cid){toast('Ya está en la lista');return}if(!catOf(n))D.cat.push(Object.assign({n},classify(n)));$('q').value='';apply(n+' a la lista');later(S,'addCompras',[[n,cid]],'Manual')},
   sug(n){const S=JSON.stringify(D);const cid=compraLocal(n,'Habitual');if(!cid)return;apply(n+' a la lista');later(S,'addCompras',[[n,cid]],'Habitual')},
+  rev(ids){if(!ids.length)return;const S=JSON.stringify(D),t=fmt(new Date());ids.forEach(id=>{const i=D.inv.find(x=>x.id===id);if(i)i.rev=t});apply(ids.length>1?ids.length+' siguen en casa':(D.inv.find(x=>x.id===ids[0])||{n:''}).n+' sigue en casa');later(S,'revisar',ids)},
   menuPick(id,o){const S=JSON.stringify(D);const m=(D.menu||[]).find(x=>x.id===id);if(!m)return;m.elegida=m.elegida===o?'':o;apply(m.elegida?m.elegida+' elegido':'Sin elegir');later(S,'elegirMenu',id,m.elegida)},
   rcok(){const S=JSON.stringify(D);const names=[...document.querySelectorAll('[data-rk]')].filter(x=>x.checked).map(x=>($('shB').querySelector('[data-rn="'+x.dataset.rk+'"]').value||'').trim()).filter(Boolean);if(!names.length){closeSheet();return}
     const cids=[];names.forEach(n=>{const c=D.compras.find(x=>norm(x.n)===norm(n)||norm(n).includes(norm(x.n))||norm(x.n).includes(norm(n)));if(c){cids.push(c.id);D.compras=D.compras.filter(x=>x.id!==c.id)}});
@@ -279,6 +291,9 @@ document.addEventListener('click',e=>{
   if(d.cook){e.stopPropagation();ACT.cook(d.cook);return}
   if(d.cookok){e.stopPropagation();ACT.cookok(d.cookok);return}
   if(d.tg){const k=d.tg;if(k==='on')tgCall('avisoOn','Aviso activado · '+$('bellT').value,$('bellT').value);else if(k==='off')tgCall('avisoOff','Aviso apagado');else if(k==='ahora')tgCall('avisoAhora','Evento actualizado en tu calendario');return}
+  if(d.rep){openSheet('rep');return}
+  if(d.rev){ACT.rev([d.rev]);return}
+  if(d.revall){ACT.rev(D.inv.filter(stale).map(i=>i.id));return}
   if(d.addq){ACT.addq(d.addq);return}
   if(d.sug){ACT.sug(d.sug);return}
   if(d.mid){ACT.menuPick(d.mid,d.mop);return}
@@ -295,7 +310,7 @@ $('rcpt').addEventListener('change',e=>{onRecibo(e.target.files[0]);e.target.val
 $('reload').onclick=()=>{commit();load()};
 try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
 if(D&&D.inv){apply();busy('actualizando…')}else D=null;
-load();
+load();flush();
 
 $('shB').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mvc)ACT.mover(t.dataset.mvc,'',t.value)});
 $('bellT').addEventListener('change',e=>{const v=e.target.value;if(/^\d{2}:\d{2}$/.test(v))tgCall('avisoOn','Aviso a las '+v,v)});
@@ -338,7 +353,7 @@ function peekRender(){
   const urg=D.inv.filter(i=>i.dias!=null&&i.dias<=2).sort((a,b)=>a.dias-b.dias),venc=urg.filter(i=>i.dias<0).length;
   $('pk_cUrg').innerHTML=hd(urg.length,venc?venc+' ya vencidos':'por vencer','var(--out)')+'<div class="pcs">'+(urg.length?urg.slice(0,12).map(i=>pk(esc(i.n),i.dias<=0?'r':'y')).join('')+(urg.length>12?pk('+'+(urg.length-12)):''):none)+'</div>';
   const pl={};D.inv.forEach(i=>{pl[i.ubi]=(pl[i.ubi]||0)+1});
-  $('pk_cDesp').innerHTML='<div class="pgrid">'+Object.keys(pl).sort((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99)).map(u=>'<div class="pg">'+gi(u)+'<span class="pn">'+pl[u]+'</span><span class="pl">'+esc(u)+'</span></div>').join('')+'</div>';
+  $('pk_cDesp').innerHTML=(D.inv.some(stale)?'<div class="pcs"><span class="pk y">🧹 '+D.inv.filter(stale).length+' por repasar</span></div>':'')+'<div class="pgrid">'+Object.keys(pl).sort((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99)).map(u=>'<div class="pg">'+gi(u)+'<span class="pn">'+pl[u]+'</span><span class="pl">'+esc(u)+'</span></div>').join('')+'</div>';
   const fl=D.compras.filter(c=>c.flash);
   $('pk_cFlash').innerHTML=hd(fl.length,'para comprar ya','var(--gold)')+'<div class="pcs">'+(fl.length?fl.slice(0,14).map(c=>pk(esc(c.n),'y')).join('')+(fl.length>14?pk('+'+(fl.length-14)):''):none)+'</div>';
   const rest=D.compras.filter(c=>!c.flash),cg={};rest.forEach(c=>{const k=(catOf(c.n)||classify(c.n)).cat;cg[k]=(cg[k]||0)+1});
