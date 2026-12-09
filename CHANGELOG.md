@@ -55,3 +55,9 @@
 - **Cociné esto** marca la receta como Probada.
 - **Captura por Siri** sin abrir la app (ver CLAUDE.md).
 - Datos: Pollo para nagets → nuggets, Ful → Conservas, Aire comprimido → Productos de cocina, menú viejo borrado, hoja Panel (AppSheet) borrada, `limpiezaV1` fuera del código. Backend versión 29. Respaldo: "Cocina · Inventario v1 — respaldo 2026-12-08".
+
+## 2026-12-09 — Categorías corregidas
+- Nueva categoría **Limpieza** 🧽 (desengrasante, esponjas, ambientador, aire comprimido, jabón, lejía…). **Productos de cocina** 🧻 queda para papeles, bolsas y film. Cuidado personal (pasta de dientes, Listerine, champú…) y lo de regalo van a **Otro**. "Higiene" desaparece.
+- **Ful** vuelve a ser verdura congelada (congelador).
+- Revisión: Batata chips → tipo Congelado; Topinambur → perecedero (6 días).
+- Backend versión 30.
