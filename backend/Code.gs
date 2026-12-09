@@ -268,8 +268,9 @@ function seedRecetasRun_(p) {
 
 // [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
-  ['regal|pasta de dientes|cepillo de dientes|hilo dental|listerine|enjuague bucal|champ[uú]|shampoo|acondicionador|desodorante|toallitas|toalla femenina|crema corporal|afeitar|jab[oó]n de (manos|ba[nñ]o)|משחת שיניים|מברשת שיניים|מי פה|שמפו|מרכך שיער|דאודורנט|מגבונים|סבון ידיים', 'Otro', 'Despensa', '', 'Despensa'],
-  ['desengras|esponja|detergente|lavavajillas|lavaplatos|jab[oó]n|limpia|lej[ií]a|cloro|ambientador|aire comprimido|suavizante|trapo|guantes|מסיר שומנים|ספוג|נוזל כלים|אקונומיקה|מטהר אוויר|סבון|מרכך כביסה|אבקת כביסה|מטליות', 'Limpieza', 'Despensa', '', 'Despensa'],
+  ['regal', 'Otro', 'Despensa', '', 'Despensa'],
+  ['pasta de dientes|cepillo de dientes|hilo dental|listerine|enjuague bucal|champ[uú]|shampoo|acondicionador|desodorante|toallitas|toalla femenina|crema corporal|afeitar|jab[oó]n de (manos|ba[nñ]o)|משחת שיניים|מברשת שיניים|מי פה|שמפו|מרכך שיער|דאודורנט|מגבונים|סבון ידיים', 'Higiene', 'Despensa', '', 'Despensa'],
+  ['desengras|esponja|detergente|lavavajillas|lavaplatos|jab[oó]n|limpia|lej[ií]a|cloro|ambientador|suavizante|trapo|guantes|מסיר שומנים|ספוג|נוזל כלים|אקונומיקה|מטהר אוויר|סבון|מרכך כביסה|אבקת כביסה|מטליות', 'Limpieza', 'Despensa', '', 'Despensa'],
   ['papel|aluminio|bolsa|servillet|film|toalla|נייר|אלומיניום|שקיות|מגבות נייר|ניילון נצמד', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
   ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
