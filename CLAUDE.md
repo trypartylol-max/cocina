@@ -12,7 +12,9 @@ App personal de inventario de cocina. Proyecto **independiente** de SHAAH: no us
 - Implementación web: ejecutar como el dueño, acceso "Cualquiera". Para publicar un cambio: editar en el editor de Apps Script → guardar → Implementar → Gestionar implementaciones → editar → **Nueva versión** → Implementar (la URL no cambia).
 - **Cargar datos sin la web (para Claude):** en el editor, pegar los datos en `claudeCargar` (`{recetas, compras, casa}`), guardar y ejecutarla con ▷ Run; el log dice qué entró. Para pegar código: `monaco.editor.getModels()[0]` en la página del editor (o `fetch` del raw de GitHub) y Cmd+S. Elegir la función en el selector buscando su nombre con `find` y `scroll_to`. Antes de cambios masivos, copia de respaldo de la hoja en Drive.
 - La hoja y el script están en hora de Israel (`Asia/Jerusalem`); fechas como `yyyy-mm-dd`. Categorías de no-comida: **Higiene** y **Productos de cocina** (no hay "Hogar").
-- Columnas añadidas sobre la marcha con `ensureCol_`: `Flash` (Lista_de_Compras), `Retirado` (Catalogo), `Vence_nuevo` / `Usar_antes` (Inventario).
+- Columnas añadidas sobre la marcha con `ensureCol_`: `Flash` (Lista_de_Compras), `Retirado` (Catalogo), `Vence_nuevo` / `Usar_antes` / `Extensiones` / `Revisado` (Inventario). `append_` pone formato `yyyy-mm-dd` a las columnas de fecha de cada fila nueva.
+- **Captura por Siri:** `doPost` con `{key, texto}` (sin JWT) llama a `capturar(texto)` y responde texto plano. La clave está en Propiedades del script (`CAPTURA_KEY`); `capturaClave()` la crea o la muestra. Frases: "se acabó X", "compra/necesito X", "compré X", "sobró X", "boté X", "me comí X"; sin verbo → a compras. Varias cosas con comas o "y".
+- Front-end: los cambios van a una cola (`cocina_out_v1` en localStorage) que se reintenta sin conexión; `addInventario` ignora un ID que ya existe (reintentos).
 
 ## Publicar el front-end
 - GitHub Pages sirve `main`. El propietario revisa antes: no hagas merge de un cambio visible sin su "publica".
