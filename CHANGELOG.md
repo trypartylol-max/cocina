@@ -62,3 +62,8 @@
 - Revisión: Batata chips → tipo Congelado; Topinambur → perecedero (6 días).
 - Backend versión 30.
 - Ajuste: vuelve **Higiene** (pasta de dientes, Listerine, champú…); **Aire comprimido** y lo de regalo → Otro. En Compras e Inventario todo lo que no es comida se agrupa en **Otros**, con subgrupos Higiene / Limpieza / Productos de cocina / Otros; en el selector de categoría van en un grupo "Otros". Backend versión 31.
+
+## 2026-12-09 — Plan de comidas
+- La tarjeta "Menú de la semana" pasa a ser **Plan de comidas**: 7 días, en cada uno escribes lo que vas a comer (varios platos) con autocompletado de tus recetas. Si el texto coincide con una receta ("mac and cheese con extra queso…" → Mac and cheese vegetariano) queda ligado: muestra 👨‍🍳 y cuánto falta, y al tocarlo abre la receta. Pestaña nueva **Plan** en la hoja; el aviso del mediodía dice "Plan de hoy".
+- Siri: "mañana quiero hacerme un smoothie…", "el viernes voy a cocinar…" → al plan de ese día.
+- El grupo **Otros** (no comida) de Compras e Inventario viene plegado, para no alargar las listas; se abre a mano.

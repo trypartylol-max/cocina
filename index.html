@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612090425">
+<meta name="cocina-v" content="202612090500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -252,6 +252,9 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .rs-a .a.in{color:var(--in);border-color:color-mix(in srgb,var(--in) 45%,var(--line));background:color-mix(in srgb,var(--in) 10%,var(--card2))}
 .a.rep{width:100%;height:42px;margin:4px 0 10px;color:var(--gold);border-color:#4a3c1c;text-align:center}.warn{font-size:13px;color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:10px;padding:9px 12px;margin:0 0 8px}.rhint{color:var(--faint);font-size:13px;margin-bottom:8px}#shB .go3{width:100%;height:42px;margin-top:12px}
 .grp.sub{font-size:12px;opacity:.85;padding-left:14px;margin-top:6px}
+.pday{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}.pday:first-child{border-top:0}.pday .dl{font-size:13px;color:var(--faint);padding-top:8px}.pday.hoy .dl{color:var(--in);font-weight:600}
+.pitems{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.pchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 6px 6px 11px;border-radius:999px;background:var(--field);border:1px solid var(--line);font-size:13px;color:var(--ink);cursor:default}.pchip.r{cursor:pointer;border-color:color-mix(in srgb,var(--in) 40%,var(--line))}.pchip small{color:var(--gold);font-size:11px}
+.px{border:0;background:none;color:var(--faint);font-size:12px;cursor:pointer;padding:2px 4px;line-height:1}.padd{flex:1 1 140px;min-width:120px}.padd input{width:100%;box-sizing:border-box;height:34px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--ink);padding:0 10px;font-size:14px}.padd input:focus{outline:none;border-style:solid;border-color:var(--in)}
 .rs-x{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--faint);font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .mvc{width:100%;height:42px;margin-bottom:12px;background:#151a20;color:var(--ink);border:1px solid #2f3640;border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 #shB .isel{flex-wrap:wrap}.rnb{width:100%;height:40px;margin-bottom:12px}.rnp{font-size:12px;color:var(--faint);opacity:.6}[data-rn]{cursor:pointer}#shB .isel .a{min-width:calc(50% - 4px)}
@@ -351,7 +354,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
     </div>
     <div class="col" data-col="cocinar"><div class="colh">👨‍🍳 Cocinar</div>
       <div class="card" id="cRec" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">👨‍🍳</span>Qué cocinar</span> <small>primero lo que rescata</small></h2><div class="peek" id="pk_cRec"></div><div id="recs"></div></div>
-      <div class="card" id="cMenu" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">📅</span>Menú de la semana</span> <small id="mN"></small></h2><div class="peek" id="pk_cMenu"></div><div id="menu"></div><button class="a" id="mGen" type="button" style="margin-top:12px;height:38px">Armar semana</button></div>
+      <div class="card" id="cMenu" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">📅</span>Plan de comidas</span> <small id="mN"></small></h2><div class="peek" id="pk_cMenu"></div><div id="menu"></div><datalist id="recList"></datalist></div>
     </div>
   </section>
   <div class="mes" id="mes" data-tab="casa" hidden></div>
@@ -364,6 +367,6 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="api.js?v=33f95b36"></script>
-<script src="app.js?v=52473a1d"></script>
+<script src="app.js?v=f349ea9f"></script>
 </body>
 </html>

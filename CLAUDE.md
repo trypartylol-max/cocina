@@ -14,6 +14,7 @@ App personal de inventario de cocina. Proyecto **independiente** de SHAAH: no us
 - La hoja y el script están en hora de Israel (`Asia/Jerusalem`); fechas como `yyyy-mm-dd`. Categorías de no-comida (en la hoja, planas): **Higiene**, **Limpieza**, **Productos de cocina** y **Otro**. En la app se agrupan bajo **Otros** con esas subcategorías (`NOFOOD` / `par()` en app.js). No hay "Hogar".
 - Columnas añadidas sobre la marcha con `ensureCol_`: `Flash` (Lista_de_Compras), `Retirado` (Catalogo), `Vence_nuevo` / `Usar_antes` / `Extensiones` / `Revisado` (Inventario). `append_` pone formato `yyyy-mm-dd` a las columnas de fecha de cada fila nueva.
 - **Captura por Siri:** `doPost` con `{key, texto}` (sin JWT) llama a `capturar(texto)` y responde texto plano. La clave está en Propiedades del script (`CAPTURA_KEY`); `capturaClave()` la crea o la muestra. Frases: "se acabó X", "compra/necesito X", "compré X", "sobró X", "boté X", "me comí X"; sin verbo → a compras. Varias cosas con comas o "y".
+- **Plan de comidas:** pestaña `Plan` (ID, Fecha, Plato, Receta, Nota); `planAdd`/`planDel`; `recDeTexto_` / `matchRec` ligan texto libre a una receta. La pestaña `Menu_y_Opciones` (menú de 3 opciones) ya no se usa en la app.
 - Front-end: los cambios van a una cola (`cocina_out_v1` en localStorage) que se reintenta sin conexión; `addInventario` ignora un ID que ya existe (reintentos).
 
 ## Publicar el front-end
