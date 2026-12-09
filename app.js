@@ -60,10 +60,16 @@ function flush(){
       OUT.shift();saveOut();busy();toast('No se guardó: '+e.message);load();flush()})[op.fn](...op.args);
 }
 addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush()});
+let loading=false,lastLoad=0;
 function load(){
-  if(!D)busy('cargando…');
-  GS().withSuccessHandler(d=>{if(pending||OUT.length)return;D=d;apply();busy()}).withFailureHandler(e=>{busy('sin conexión');toast(e.message)}).getData();
+  if(loading)return;loading=true;lastLoad=Date.now();
+  busy(D?'actualizando…':'cargando…');
+  GS().withSuccessHandler(d=>{loading=false;if(pending||OUT.length){busy();return}D=d;apply();busy()}).withFailureHandler(e=>{loading=false;busy('sin conexión');toast(e.message)}).getData();
 }
+// Al volver a la app (p. ej. después de anotar con Siri) se trae lo nuevo; y cada 45 s mientras está abierta.
+const fresh=()=>{if(document.visibilityState==='visible'&&!pending&&!OUT.length&&!UNDO&&Date.now()-lastLoad>3000)load()};
+document.addEventListener('visibilitychange',fresh);addEventListener('pageshow',fresh);addEventListener('focus',fresh);
+setInterval(()=>{if(Date.now()-lastLoad>45000)fresh()},15000);
 function badge(i){
   if(i.dias==null) return '<div class="badge">—</div>';
   const cls=i.dias<=0?'red':i.dias<=2?'amb':'ok';

@@ -68,3 +68,6 @@
 - Siri: "mañana quiero hacerme un smoothie…", "el viernes voy a cocinar…" → al plan de ese día.
 - El grupo **Otros** (no comida) de Compras e Inventario viene plegado, para no alargar las listas; se abre a mano.
 - Backend versión 32 (Plan). La "Sopa de lentejas rojas con coco" elegida para hoy pasó al Plan.
+
+## 2026-12-09 — Se actualiza sola al volver
+- Al volver a la app (por ejemplo después de anotar algo con Siri) trae los datos nuevos del servidor al instante; además se refresca cada 45 s mientras está abierta. Antes solo cargaba al abrirla desde cero o con ↻.
