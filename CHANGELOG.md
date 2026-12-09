@@ -61,3 +61,4 @@
 - **Ful** vuelve a ser verdura congelada (congelador).
 - Revisión: Batata chips → tipo Congelado; Topinambur → perecedero (6 días).
 - Backend versión 30.
+- Ajuste: vuelve **Higiene** (pasta de dientes, Listerine, champú…); **Aire comprimido** y lo de regalo → Otro. En Compras e Inventario todo lo que no es comida se agrupa en **Otros**, con subgrupos Higiene / Limpieza / Productos de cocina / Otros; en el selector de categoría van en un grupo "Otros". Backend versión 31.
