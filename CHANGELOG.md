@@ -50,7 +50,7 @@
 - **Fechas:** las filas nuevas salían como `12/7/2026`; ahora toda fila nueva lleva formato `yyyy-mm-dd` y se normalizaron 581 celdas.
 - **Pasos de recetas en el móvil:** ya no salen en una caja gris (el CSS del botón "⋯" usaba la clase `.more`; ahora `#aMore`).
 - **Guardado a prueba de mala señal:** cola local con reintentos cada 15 s, al volver la conexión o al abrir la app; muestra "N por guardar".
-- **⏳ con límite:** se cuentan las extensiones (`Extensiones`); desde la 2.ª la ficha pregunta "¿de verdad sigue ahí y bueno?".
+- **⏳ con límite:** se cuentan las extensiones (`Extensiones`); desde la 3.ª la ficha pregunta "¿de verdad sigue ahí y bueno?".
 - **🧹 Repasar casa:** botón en Inventario con lo que lleva tiempo sin confirmar (perecederos 7 días, resto 21, congelador no); "Sigue", "se acabó" o ✕, y "Todo lo demás sigue". Columna `Revisado`.
 - **Cociné esto** marca la receta como Probada.
 - **Captura por Siri** sin abrir la app (ver CLAUDE.md).
