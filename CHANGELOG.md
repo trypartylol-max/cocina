@@ -67,3 +67,4 @@
 - La tarjeta "Menú de la semana" pasa a ser **Plan de comidas**: 7 días, en cada uno escribes lo que vas a comer (varios platos) con autocompletado de tus recetas. Si el texto coincide con una receta ("mac and cheese con extra queso…" → Mac and cheese vegetariano) queda ligado: muestra 👨‍🍳 y cuánto falta, y al tocarlo abre la receta. Pestaña nueva **Plan** en la hoja; el aviso del mediodía dice "Plan de hoy".
 - Siri: "mañana quiero hacerme un smoothie…", "el viernes voy a cocinar…" → al plan de ese día.
 - El grupo **Otros** (no comida) de Compras e Inventario viene plegado, para no alargar las listas; se abre a mano.
+- Backend versión 32 (Plan). La "Sopa de lentejas rojas con coco" elegida para hoy pasó al Plan.
