@@ -268,10 +268,11 @@ function seedRecetasRun_(p) {
 
 // [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
-  ['papel (de )?(flojo|higi[eé]nico|ba[nñ]o)|jab[oó]n de (manos|ba[nñ]o)|champ[uú]|shampoo|acondicionador|pasta de dientes|dental|dientes|cepillo|listerine|enjuague|desodorante|ambientador|toallitas|toalla femenina|toallas? higi|crema corporal|afeitar|נייר טואלט|סבון ידיים|שמפו|מרכך|משחת שיניים|מברשת שיניים|מי פה|דאודורנט|מטהר אוויר|מגבונים', 'Higiene', 'Despensa', '', 'Despensa'],
-  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|aire comprimido|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
+  ['regal|pasta de dientes|cepillo de dientes|hilo dental|listerine|enjuague bucal|champ[uú]|shampoo|acondicionador|desodorante|toallitas|toalla femenina|crema corporal|afeitar|jab[oó]n de (manos|ba[nñ]o)|משחת שיניים|מברשת שיניים|מי פה|שמפו|מרכך שיער|דאודורנט|מגבונים|סבון ידיים', 'Otro', 'Despensa', '', 'Despensa'],
+  ['desengras|esponja|detergente|lavavajillas|lavaplatos|jab[oó]n|limpia|lej[ií]a|cloro|ambientador|aire comprimido|suavizante|trapo|guantes|מסיר שומנים|ספוג|נוזל כלים|אקונומיקה|מטהר אוויר|סבון|מרכך כביסה|אבקת כביסה|מטליות', 'Limpieza', 'Despensa', '', 'Despensa'],
+  ['papel|aluminio|bolsa|servillet|film|toalla|נייר|אלומיניום|שקיות|מגבות נייר|ניילון נצמד', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
-  ['en lata|enlatad|conserva|crema de coco|leche de coco|\\bful\\b|(^|\\s)פול($|\\s)|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
+  ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
   ['tahini|tehina|טחינה', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['hummus|humus|חומוס מוכן|מטבוחה|matbuja|baba|chatzil|guacamole', 'Salsas y especias', 'Perecedero', 5, 'Nevera'],
   ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|aj[ií] amarillo|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
@@ -279,7 +280,7 @@ const CLS_RULES = [
   ['chocolate|galleta|dulce|caramelo|chips|snack|\\bbamba\\b|bisli|halv|במבה|ביסלי|שוקולד|עוגיות|חלבה|ופל', 'Dulces y snacks', 'Despensa', '', 'Despensa'],
   ['\\bagua\\b|jugo|zumo|soda|cerveza|vino|caf[eé]|\\bt[eé]\\b|kombucha|refresco|\\bcola\\b|coca|מים|מיץ|בירה|יין|קפה|\\bתה\\b|סודה', 'Bebidas', 'Despensa', '', 'Despensa'],
   ['sobra|cocinad|cocido|guiso|\\bsopa\\b', 'Cocinado', 'Sobra', 2, 'Nevera'],
-  ['edamame|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
+  ['edamame|\\bful\\b|(^|\\s)פול($|\\s)|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
   ['pizza|nuggets|schnitzel congel|papas prefrit|bolitas|burekas|bureka|schnitzel|shnitzel|malawach|jachnun|ziva|בורקס|מלאווח|ג.חנון|שניצל', 'Congelados listos', 'Congelado', '', 'Congelador'],
   ['pollo|\\bres\\b|carne|molida|steak|bife|salm[oó]n|at[uú]n|pescado|brisket|tu[eé]tano|kebab|shawarma|hamburguesa|pavo|cordero|merguez|ternera|camar[oó]n|עוף|בשר|דג|סלמון|טונה|הודו|כבש|שווארמה|קבב|המבורגר', 'Carnes y pescados', 'Perecedero', 2, 'Nevera'],
   ['queso|manchego|amsterdam|parmesan|mozzarella|gouda|brie|feta|ricotta|halloumi|emmental|leche|yog|labneh|leben|lebe|cottage|crema|mantequilla|ghee|huevo|gvina|tzfat|bulgar|גבינה|חלב|יוגורט|לבנה|לבן|קוטג|שמנת|חמאה|ביצ|מעדן|אשל|גיל', 'Lácteos y huevos', 'Perecedero', 7, 'Nevera'],
@@ -320,7 +321,7 @@ const FIX_ = {
   'Lentejas rojas': ['Legumbres', 'Despensa'], 'Lentejas beluga': ['Legumbres', 'Despensa'], 'Chía': ['Semillas y frutos secos', 'Despensa'],
   'Atún en lata': ['Conservas', 'Despensa'], 'Alcachofas en conserva': ['Conservas', 'Despensa'], 'Crema de coco': ['Conservas', 'Despensa'], 'Salsa de tomate': ['Salsas y especias', 'Despensa'],
   'Chocolate amargo': ['Dulces y snacks', 'Despensa'], 'Agua de coco': ['Bebidas', 'Despensa'], 'Agua con gas': ['Bebidas', 'Despensa'], 'Cerveza': ['Bebidas', 'Despensa'],
-  'Papel aluminio': ['Productos de cocina', 'Despensa'], 'Papel de flojo': ['Higiene', 'Despensa']
+  'Papel aluminio': ['Productos de cocina', 'Despensa'], 'Papel de flojo': ['Productos de cocina', 'Despensa']
 };
 function migrarCategorias_() {
   const p = PropertiesService.getScriptProperties();
