@@ -18,7 +18,7 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b.key != null) return ContentService.createTextOutput(capturaKeyOk_(b.key) ? capturar(String(b.texto || '')) : 'Clave no válida').setMimeType(ContentService.MimeType.TEXT);
-    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar };
+    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel };
     if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' };
     else if (!Object.prototype.hasOwnProperty.call(API, b.fn)) out = { ok: false, error: 'función no permitida' };
     else out = { ok: true, data: API[b.fn].apply(null, b.args || []) };
@@ -110,7 +110,7 @@ function getData() {
     return { id: r.ID, n: r.Nombre, tipo: r.Tipo_comida, pasos: r.Pasos_notas, estado: r.Estado, flex: r.Flexibilidad, min: r.Tiempo_min, link: r.Link, ing, tengo, faltan, rescata, score: rescata.length * 10 + tengo.length - faltan.length * 3 };
   }).sort((a, b) => b.score - a.score);
   const compras = rows_('Lista_de_Compras').rows.filter(c => c.Comprado !== true && String(c.Comprado).toUpperCase() !== 'TRUE').map(c => ({ id: c.ID, n: c.Ingrediente, nota: c.Cantidad_nota, origen: c.Origen, flash: c.Flash === true || String(c.Flash).toUpperCase() === 'TRUE' }));
-  return { hoy: ymd_(t), inv, rec, compras, cat, hist, menu: menuRows_(t), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
+  return { hoy: ymd_(t), inv, rec, compras, cat, hist, menu: menuRows_(t), plan: planRows_(t), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
 }
 
 // Acciones rápidas: el cliente ya actualizó la pantalla; aquí solo se escribe en la hoja.
@@ -268,10 +268,12 @@ function seedRecetasRun_(p) {
 
 // [regex, categoria, tipo, dias, lugar]  — el primero que coincide gana. Pensado para una cocina en Israel.
 const CLS_RULES = [
-  ['papel (de )?(flojo|higi[eé]nico|ba[nñ]o)|jab[oó]n de (manos|ba[nñ]o)|champ[uú]|shampoo|acondicionador|pasta de dientes|dental|dientes|cepillo|listerine|enjuague|desodorante|ambientador|toallitas|toalla femenina|toallas? higi|crema corporal|afeitar|נייר טואלט|סבון ידיים|שמפו|מרכך|משחת שיניים|מברשת שיניים|מי פה|דאודורנט|מטהר אוויר|מגבונים', 'Higiene', 'Despensa', '', 'Despensa'],
-  ['papel|aluminio|bolsa|jab[oó]n|detergente|lavavajillas|servillet|esponja|film|toalla|desengras|limpia|lej[ií]a|cloro|aire comprimido|נייר|אלומיניום|שקיות|סבון|ספוג|מסיר שומנים|נוזל כלים|אקונומיקה|מגבות נייר', 'Productos de cocina', 'Despensa', '', 'Despensa'],
+  ['regal', 'Otro', 'Despensa', '', 'Despensa'],
+  ['pasta de dientes|cepillo de dientes|hilo dental|listerine|enjuague bucal|champ[uú]|shampoo|acondicionador|desodorante|toallitas|toalla femenina|crema corporal|afeitar|jab[oó]n de (manos|ba[nñ]o)|משחת שיניים|מברשת שיניים|מי פה|שמפו|מרכך שיער|דאודורנט|מגבונים|סבון ידיים', 'Higiene', 'Despensa', '', 'Despensa'],
+  ['desengras|esponja|detergente|lavavajillas|lavaplatos|jab[oó]n|limpia|lej[ií]a|cloro|ambientador|suavizante|trapo|guantes|מסיר שומנים|ספוג|נוזל כלים|אקונומיקה|מטהר אוויר|סבון|מרכך כביסה|אבקת כביסה|מטליות', 'Limpieza', 'Despensa', '', 'Despensa'],
+  ['papel|aluminio|bolsa|servillet|film|toalla|נייר|אלומיניום|שקיות|מגבות נייר|ניילון נצמד', 'Productos de cocina', 'Despensa', '', 'Despensa'],
   ['helado|גלידה', 'Dulces y snacks', 'Congelado', '', 'Congelador'],
-  ['en lata|enlatad|conserva|crema de coco|leche de coco|\\bful\\b|(^|\\s)פול($|\\s)|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
+  ['en lata|enlatad|conserva|crema de coco|leche de coco|שימורים|קופסת', 'Conservas', 'Despensa', '', 'Despensa'],
   ['tahini|tehina|טחינה', 'Salsas y especias', 'Despensa', '', 'Despensa'],
   ['hummus|humus|חומוס מוכן|מטבוחה|matbuja|baba|chatzil|guacamole', 'Salsas y especias', 'Perecedero', 5, 'Nevera'],
   ['salsa|ketchup|mayonesa|mostaza|soya|soja|vinagre|aceite|\\bsal\\b|pimienta|comino|p[aá]prika|zaatar|za.atar|sumac|especia|caldo|miel|sil[aá]n|\\bamba\\b|schug|zhug|s.hug|harissa|ajo triturado|aj[ií] amarillo|רוטב|קטשופ|מיונז|חרדל|סויה|חומץ|שמן|מלח|כמון|פפריקה|זעתר|סומק|דבש|סילאן|עמבה|סחוג', 'Salsas y especias', 'Despensa', '', 'Despensa'],
@@ -279,7 +281,7 @@ const CLS_RULES = [
   ['chocolate|galleta|dulce|caramelo|chips|snack|\\bbamba\\b|bisli|halv|במבה|ביסלי|שוקולד|עוגיות|חלבה|ופל', 'Dulces y snacks', 'Despensa', '', 'Despensa'],
   ['\\bagua\\b|jugo|zumo|soda|cerveza|vino|caf[eé]|\\bt[eé]\\b|kombucha|refresco|\\bcola\\b|coca|מים|מיץ|בירה|יין|קפה|\\bתה\\b|סודה', 'Bebidas', 'Despensa', '', 'Despensa'],
   ['sobra|cocinad|cocido|guiso|\\bsopa\\b', 'Cocinado', 'Sobra', 2, 'Nevera'],
-  ['edamame|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
+  ['edamame|\\bful\\b|(^|\\s)פול($|\\s)|habas? verdes?', 'Verduras', 'Congelado', '', 'Congelador'],
   ['pizza|nuggets|schnitzel congel|papas prefrit|bolitas|burekas|bureka|schnitzel|shnitzel|malawach|jachnun|ziva|בורקס|מלאווח|ג.חנון|שניצל', 'Congelados listos', 'Congelado', '', 'Congelador'],
   ['pollo|\\bres\\b|carne|molida|steak|bife|salm[oó]n|at[uú]n|pescado|brisket|tu[eé]tano|kebab|shawarma|hamburguesa|pavo|cordero|merguez|ternera|camar[oó]n|עוף|בשר|דג|סלמון|טונה|הודו|כבש|שווארמה|קבב|המבורגר', 'Carnes y pescados', 'Perecedero', 2, 'Nevera'],
   ['queso|manchego|amsterdam|parmesan|mozzarella|gouda|brie|feta|ricotta|halloumi|emmental|leche|yog|labneh|leben|lebe|cottage|crema|mantequilla|ghee|huevo|gvina|tzfat|bulgar|גבינה|חלב|יוגורט|לבנה|לבן|קוטג|שמנת|חמאה|ביצ|מעדן|אשל|גיל', 'Lácteos y huevos', 'Perecedero', 7, 'Nevera'],
@@ -320,7 +322,7 @@ const FIX_ = {
   'Lentejas rojas': ['Legumbres', 'Despensa'], 'Lentejas beluga': ['Legumbres', 'Despensa'], 'Chía': ['Semillas y frutos secos', 'Despensa'],
   'Atún en lata': ['Conservas', 'Despensa'], 'Alcachofas en conserva': ['Conservas', 'Despensa'], 'Crema de coco': ['Conservas', 'Despensa'], 'Salsa de tomate': ['Salsas y especias', 'Despensa'],
   'Chocolate amargo': ['Dulces y snacks', 'Despensa'], 'Agua de coco': ['Bebidas', 'Despensa'], 'Agua con gas': ['Bebidas', 'Despensa'], 'Cerveza': ['Bebidas', 'Despensa'],
-  'Papel aluminio': ['Productos de cocina', 'Despensa'], 'Papel de flojo': ['Higiene', 'Despensa']
+  'Papel aluminio': ['Productos de cocina', 'Despensa'], 'Papel de flojo': ['Productos de cocina', 'Despensa']
 };
 function migrarCategorias_() {
   const p = PropertiesService.getScriptProperties();
@@ -375,6 +377,32 @@ function guardarMenu(list) {
   return 'ok';
 }
 function elegirMenu(id, nombre) { set_('Menu_y_Opciones', id, { Elegida: nombre || '' }); return 'ok'; }
+// Plan de comidas: lo que quieres comer cada día (texto libre, opcionalmente ligado a una receta). Pestaña Plan.
+function planSh_() {
+  let sh = ss_().getSheetByName('Plan');
+  if (!sh) { sh = ss_().insertSheet('Plan'); sh.getRange(1, 1, 1, 5).setValues([['ID', 'Fecha', 'Plato', 'Receta', 'Nota']]); sh.setFrozenRows(1); }
+  return sh;
+}
+function planRows_(t) {
+  planSh_(); const ayer = new Date(t.getTime() - 864e5);
+  return rows_('Plan').rows.filter(p => p.Fecha && asDate_(p.Fecha) >= ayer).map(p => ({ id: p.ID, fecha: ymd_(p.Fecha), plato: String(p.Plato || ''), rec: p.Receta || '' }));
+}
+function planAdd(id, ymd, plato, rid) {
+  plato = String(plato || '').trim().slice(0, 120); if (!plato || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) throw new Error('Plan no válido');
+  planSh_(); if (rows_('Plan').rows.some(p => p.ID === id)) return 'ok';
+  append_('Plan', { ID: id || ('PLN-' + Date.now().toString(36).toUpperCase()), Fecha: new Date(ymd + 'T00:00:00'), Plato: plato, Receta: rid || '' }); return 'ok';
+}
+function planDel(id) { const d = rows_('Plan'), r = d.rows.find(p => p.ID === id); if (r) d.sh.deleteRow(r._r); return 'ok'; }
+// Receta que corresponde a un texto libre ("mac and cheese con extra queso" → Mac and cheese vegetariano).
+function recDeTexto_(txt) {
+  const t = nrm_(txt); if (!t) return ''; let best = null, bw = 0;
+  rows_('Recetas').rows.filter(r => r.Estado !== 'Descartada').forEach(r => {
+    const n = nrm_(r.Nombre); if (n === t || t.includes(n) || (n.includes(t) && t.length >= 4)) { if (!best || n.length > nrm_(best.Nombre).length) { best = r; bw = 99; } return; }
+    const a = n.split(' '), b = t.split(' '); let k = 0; while (k < a.length && k < b.length && a[k] === b[k]) k++;
+    if (k >= 2 && k > bw) { best = r; bw = k; }
+  });
+  return best ? best.ID : '';
+}
 // Recibo: OCR con Google Drive (hebreo) y alta en inventario
 function leerRecibo(b64, mime) {
   const blob = Utilities.newBlob(Utilities.base64Decode(b64), mime || 'image/jpeg', 'recibo.jpg');
@@ -426,12 +454,13 @@ function avisoCalendario(manual) {
   if (!hoy.length && !man.length && manual !== true) return;
   const urg = new Set(hoy.concat(man).map(i => i.n));
   const rec = D.rec.map(r => ({ r, n: r.ing.filter(x => urg.has(x)).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n || a.r.faltan.length - b.r.faltan.length)[0];
-  const el = (D.menu || []).find(m => m.fecha === fecha && m.elegida);
+  const el = (D.menu || []).find(m => m.fecha === fecha && m.elegida), pl = (D.plan || []).filter(p => p.fecha === fecha).map(p => p.plato);
   const titulo = hoy.length ? '🍳 Usa hoy: ' + hoy.map(i => i.n).join(', ') : man.length ? '🍳 Vence mañana: ' + man.map(i => i.n).join(', ') : '🍳 Cocina: nada vence hoy';
   const det = [];
   if (hoy.length) det.push('Hoy: ' + hoy.map(i => i.n + (dd(i) < 0 ? ' (vencido)' : '')).join(', '));
   if (man.length) det.push('Mañana: ' + man.map(i => i.n).join(', '));
-  if (el) det.push('', 'Hoy toca: ' + el.elegida);
+  if (pl.length) det.push('', 'Plan de hoy: ' + pl.join(' · '));
+  else if (el) det.push('', 'Hoy toca: ' + el.elegida);
   else if (rec) det.push('', 'Idea: ' + rec.r.n + ' (usa ' + rec.r.ing.filter(x => urg.has(x)).join(', ') + ')');
   det.push('', 'Abrir Cocina: ' + APP_URL);
   const start = Utilities.parseDate(fecha + ' ' + avisoHora_(), TZ, 'yyyy-MM-dd HH:mm');
@@ -486,12 +515,25 @@ const CAP_ = [
   ['sobra', /^(?:sobro|sobraron|quedo|quedaron|guarde|hay sobra de)\s+(.+)$/],
   ['bota', /^(?:bote|tire|se (?:me )?(?:dano|danaron|pudrio|pudrieron|perdio|perdieron|vencio|vencieron)|se echo a perder|זרקתי|התקלקל)\s+(.+)$/],
   ['comi', /^(?:me comi|comi|use|gaste|cocine con|me tome|tome|me termine)\s+(.+)$/],
+  ['plan', /^(hoy|manana|pasado manana|el lunes|el martes|el miercoles|el jueves|el viernes|el sabado|el domingo|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+(?:quiero |voy a |vamos a )?(?:hacer(?:me)?|cocinar|comer|preparar(?:me)?|toca)\s+(.+)$/],
   ['casa', /^(?:compre|traje|llego|llegaron|tengo|agrega|anade|קניתי|יש)\s+(.+)$/]
 ];
+function diaDe_(w) {
+  const t = today_(), D = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+  w = w.replace(/^el /, ''); let n = w === 'hoy' ? 0 : w === 'manana' ? 1 : w === 'pasado manana' ? 2 : null;
+  if (n === null) { const k = D.indexOf(w), h = Number(Utilities.formatDate(t, TZ, 'u')) % 7; n = (k - h + 7) % 7 || 7; }
+  return Utilities.formatDate(new Date(t.getTime() + n * 864e5 + 3 * 3600e3), TZ, 'yyyy-MM-dd');
+}
+// Varios platos en una frase: "un smoothie de frutas con yogur y mac and cheese" se parte solo por comas o " y también ".
+function planDeVoz_(ymd, resto, original) {
+  const L = String(resto).split(/\s*(?:,|;|\sy tambien\s|\sademas\s)\s*/).map(x => x.replace(/^(un |una |la |el |los |las |unos |unas )/, '').trim()).filter(Boolean);
+  L.forEach(p => planAdd('PLN-' + Utilities.getUuid().slice(0, 8).toUpperCase(), ymd, cap_(p), recDeTexto_(p)));
+  return 'Plan del ' + ymd + ': ' + L.map(cap_).join(', ') + '.';
+}
 function capturar(texto) {
   const t = nrm_(texto); if (!t) return 'No escuché nada.';
   let tipo = null, resto = '';
-  for (const [k, re] of CAP_) { const m = t.match(re); if (m) { tipo = k; resto = m[1]; break; } }
+  for (const [k, re] of CAP_) { const m = t.match(re); if (m) { tipo = k; resto = m[1]; if (k === 'plan') { const f = diaDe_(m[1]); return planDeVoz_(f, m[2], texto); } break; } }
   if (!tipo) { tipo = 'compra'; resto = t; } // por defecto: a la lista de compras
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {

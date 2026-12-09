@@ -55,3 +55,16 @@
 - **Cociné esto** marca la receta como Probada.
 - **Captura por Siri** sin abrir la app (ver CLAUDE.md).
 - Datos: Pollo para nagets → nuggets, Ful → Conservas, Aire comprimido → Productos de cocina, menú viejo borrado, hoja Panel (AppSheet) borrada, `limpiezaV1` fuera del código. Backend versión 29. Respaldo: "Cocina · Inventario v1 — respaldo 2026-12-08".
+
+## 2026-12-09 — Categorías corregidas
+- Nueva categoría **Limpieza** 🧽 (desengrasante, esponjas, ambientador, aire comprimido, jabón, lejía…). **Productos de cocina** 🧻 queda para papeles, bolsas y film. Cuidado personal (pasta de dientes, Listerine, champú…) y lo de regalo van a **Otro**. "Higiene" desaparece.
+- **Ful** vuelve a ser verdura congelada (congelador).
+- Revisión: Batata chips → tipo Congelado; Topinambur → perecedero (6 días).
+- Backend versión 30.
+- Ajuste: vuelve **Higiene** (pasta de dientes, Listerine, champú…); **Aire comprimido** y lo de regalo → Otro. En Compras e Inventario todo lo que no es comida se agrupa en **Otros**, con subgrupos Higiene / Limpieza / Productos de cocina / Otros; en el selector de categoría van en un grupo "Otros". Backend versión 31.
+
+## 2026-12-09 — Plan de comidas
+- La tarjeta "Menú de la semana" pasa a ser **Plan de comidas**: 7 días, en cada uno escribes lo que vas a comer (varios platos) con autocompletado de tus recetas. Si el texto coincide con una receta ("mac and cheese con extra queso…" → Mac and cheese vegetariano) queda ligado: muestra 👨‍🍳 y cuánto falta, y al tocarlo abre la receta. Pestaña nueva **Plan** en la hoja; el aviso del mediodía dice "Plan de hoy".
+- Siri: "mañana quiero hacerme un smoothie…", "el viernes voy a cocinar…" → al plan de ese día.
+- El grupo **Otros** (no comida) de Compras e Inventario viene plegado, para no alargar las listas; se abre a mano.
+- Backend versión 32 (Plan). La "Sopa de lentejas rojas con coco" elegida para hoy pasó al Plan.
