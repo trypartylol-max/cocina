@@ -71,3 +71,8 @@
 
 ## 2026-12-09 — Se actualiza sola al volver
 - Al volver a la app (por ejemplo después de anotar algo con Siri) trae los datos nuevos del servidor al instante; además se refresca cada 45 s mientras está abierta. Antes solo cargaba al abrirla desde cero o con ↻.
+
+## 2026-12-13 — Vencimiento renovado en la ficha
+- La sección "Todavía está bueno · vence en… +1/+2/+3/+1 semana" pasa a un bloque **⏳ Vence** con el estado actual en color (vencido / hoy / mañana / en N días + fecha) y atajos en una fila: **Hoy · Mañana · +3 días · +1 sem · 📅** (calendario para cualquier fecha). La opción marcada es la fecha actual.
+- Elegir una fecha anterior a la actual = "usar antes" (no cuenta como extensión); posterior = extender (cuenta para el aviso de la 3.ª vez). "Quitar fecha manual" deshace el "usar antes".
+- El botón "⚡ Usar primero" de la ficha se quita (lo cubren Hoy / Mañana).
