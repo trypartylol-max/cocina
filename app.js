@@ -99,10 +99,11 @@ function render(){
   {const recHTML=(r,k)=>'<div class="rec" data-k="'+k+'"><div class="t"><b>'+esc(r.n)+'</b>'+faltaTag(r)+'</div><div class="rm">'+esc(r.tipo||'')+(r.min?' · '+esc(r.min)+' min':'')+'</div><div class="chips">'+r.rescata.map(x=>'<span class="chip r">⚡ '+esc(x)+'</span>').join('')+r.tengo.filter(x=>!r.rescata.includes(x)).map(x=>'<span class="chip h">'+esc(x)+'</span>').join('')+r.faltan.map(x=>'<span class="chip f">falta '+esc(x)+'</span>').join('')+'</div><div class="more">'+esc(r.pasos||'')+(r.link?' <a href="'+esc(r.link)+'" target="_blank" style="color:var(--in)">ver ↗</a>':'')+(r.faltan.length?'<div><button class="a" data-falt="'+esc(r.id)+'">Agregar lo que falta a compras</button></div>':'')+'<div><button class="a in" data-cook="'+esc(r.id)+'">Cociné esto</button></div>'+'<div><button class="a out" data-delrec="'+esc(r.id)+'">Quitar receta</button></div>'+'</div></div>';const RO=['Desayuno','Almuerzo','Cena','Snack','Acompañante'],G={};D.rec.forEach(r=>{const k=String(r.tipo||'Otras').split('/')[0].trim()||'Otras';(G[k]=G[k]||[]).push(r)});const top=D.rec.slice().sort((a,b)=>a.faltan.length-b.faltan.length||b.score-a.score).slice(0,3);$('recs').innerHTML=!UI.recAll?top.map(recHTML).join('')+(D.rec.length>3?'<button class="a vm" data-recall="1">Ver todas ('+D.rec.length+')</button>':''):(D.rec.length>3?'<button class="a vm" data-recall="0">Ver solo las 3 mejores</button>':'')+Object.keys(G).sort((a,b)=>(RO.indexOf(a)+99)%99-(RO.indexOf(b)+99)%99).map(k=>{const l=G[k],resc=l.filter(r=>r.rescata.length).length,ok=l.filter(r=>!r.faltan.length).length;return grpBox('rec:'+k,k,l.length,(resc?' <span class="tag y">⚡ '+resc+'</span>':'')+(ok?' <span class="tag h">'+ok+' completas</span>':''),l.map(recHTML).join(''))}).join('')||'<div class="empty">Sin recetas.</div>'}
   {const ckat=c=>(catOf(c.n)||classify(c.n)).cat;const fl=D.compras.filter(c=>c.flash).sort((a,b)=>supSort(par(ckat(a)),par(ckat(b)))),rest=D.compras.filter(c=>!c.flash);
   $('fN').textContent=fl.length?fl.length+' para ya':'';
-  $('flash').innerHTML=fl.length?fl.map(c=>'<div class="item"><button class="chk" data-comp="'+esc(c.id)+'" title="Comprado"></button><div class="it" data-rn="'+esc(c.n)+'"><div class="n">'+esc(c.n)+' <span class="rnp">✎</span></div>'+(c.nota?'<div class="m">'+esc(c.nota)+'</div>':'')+'</div><div class="acts"><button class="a rt" data-ret="'+esc(c.n)+'" title="Retirar: no volver a comprarlo">✕</button><button class="a fz on" data-flash="'+esc(c.id)+'" data-on="0" title="Quitar de flash">⚡</button></div></div>').join(''):'<div class="empty">Toca ⚡ en una compra para traerla aquí.</div>';
+  $('flash').innerHTML=fl.length?fl.map(c=>'<div class="item"><button class="chk" data-comp="'+esc(c.id)+'" title="Comprado"></button><div class="it" data-rn="'+esc(c.n)+'"><div class="n">'+esc(c.n)+' <span class="rnp">✎</span></div>'+(c.nota?'<div class="m">'+esc(c.nota)+'</div>':'')+botTag(c.n)+'</div><div class="acts"><button class="a rt" data-ret="'+esc(c.n)+'" title="Retirar: no volver a comprarlo">✕</button><button class="a fz on" data-flash="'+esc(c.id)+'" data-on="0" title="Quitar de flash">⚡</button></div></div>').join(''):'<div class="empty">Toca ⚡ en una compra para traerla aquí.</div>';
   $('cN').textContent=rest.length?rest.length+' pendientes':'';
+  $('superB').hidden=!D.compras.length;$('superB').textContent='🛒 Modo súper · '+D.compras.length;
   const cg={};rest.forEach(c=>{const k=par(ckat(c));(cg[k]=cg[k]||[]).push(c)});
-  const cRow=c=>'<div class="item"><button class="chk" data-comp="'+esc(c.id)+'" title="Comprado"></button><div class="it" data-rn="'+esc(c.n)+'"><div class="n">'+esc(c.n)+' <span class="rnp">✎</span></div>'+(c.nota?'<div class="m">'+esc(c.nota)+'</div>':'')+'</div><div class="acts"><button class="a rt" data-ret="'+esc(c.n)+'" title="Retirar: no volver a comprarlo">✕</button><button class="a fz" data-flash="'+esc(c.id)+'" data-on="1" title="A compras flash">⚡</button></div></div>';
+  const cRow=c=>'<div class="item"><button class="chk" data-comp="'+esc(c.id)+'" title="Comprado"></button><div class="it" data-rn="'+esc(c.n)+'"><div class="n">'+esc(c.n)+' <span class="rnp">✎</span></div>'+(c.nota?'<div class="m">'+esc(c.nota)+'</div>':'')+botTag(c.n)+'</div><div class="acts"><button class="a rt" data-ret="'+esc(c.n)+'" title="Retirar: no volver a comprarlo">✕</button><button class="a fz" data-flash="'+esc(c.id)+'" data-on="1" title="A compras flash">⚡</button></div></div>';
   $('compras').innerHTML=rest.length?Object.keys(cg).sort(supSort).map(k=>(k==='Otros'?(a,b,c,d)=>grpBox(a,b,c,'',d):grpO)('comp:'+k,k,cg[k].length,(cg[k].length>1?'<button class="a allf" data-allflash="'+esc(k)+'">⚡ Todo a flash</button>':'')+(k==='Otros'?subList(cg[k],ckat,cRow):cg[k].map(cRow).join('')))).join(''):'<div class="empty">Lista vacía.</div>';
   const have=new Set(D.inv.map(i=>i.n)),inList=new Set(D.compras.map(c=>c.n)),H=D.hist||{};
   const sg=Object.keys(H).filter(n=>!have.has(n)&&!inList.has(n)&&!(catOf(n)||{}).ret).sort((a,b)=>H[b]-H[a]).slice(0,8);
@@ -115,7 +116,7 @@ function render(){
   inv.filter(i=>!UI.invF||i.ubi===UI.invF).forEach(i=>{const k=UI.invF?par(i.cat||'Otro'):(i.ubi||'Otro');(g[k]=g[k]||[]).push(i)});
   document.querySelectorAll('#invMode button').forEach(b=>b.classList.toggle('on',b.dataset.mode===(UI.inv||'lugar')));
   $('dN').textContent=inv.length+' cosas';
-  {const n=inv.filter(stale).length;$('rep').innerHTML=n?'<button class="a rep" data-rep="1">🧹 Repasar casa · '+n+' sin revisar</button>':''}
+  {const n=inv.filter(stale).length,dp=dups();$('rep').innerHTML=(n?'<button class="a rep" data-rep="1">🧹 Repasar casa · '+n+' sin revisar</button>':'')+(dp.length?'<button class="a rep" data-dupk="1">🔁 Juntar repetidos · '+dp.map(l=>esc(l[0].n)).slice(0,3).join(', ')+'</button>':'')}
   $('desp').innerHTML=UI.invF?Object.keys(g).sort(supSort).map(k=>(k==='Otros'?'':grpH(k,g[k].length))+(k==='Otros'?grpBox('invO:'+UI.invF,'Otros',g[k].length,'',subList(g[k].sort((a,b)=>a.n.localeCompare(b.n)),i=>i.cat||'Otro',invRow2)):g[k].sort((a,b)=>a.n.localeCompare(b.n)).map(invRow2).join(''))).join(''):Object.keys(g).sort(UI.invF?((a,b)=>a.localeCompare(b,'es')):((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99))).map(u=>grpBox('desp:'+(UI.inv||'lugar')+':'+u,u,g[u].length,(g[u].some(i=>i.dias!=null&&i.dias<=2)?' <span class="tag r">'+g[u].filter(i=>i.dias!=null&&i.dias<=2).length+' urgentes</span>':'')+(g[u].some(i=>i.cant==='Poco')?' <span class="tag y">'+g[u].filter(i=>i.cant==='Poco').length+' poco</span>':''),g[u].sort((a,b)=>a.n.localeCompare(b.n)).map(invRow2).join(''))).join('');
 }
 let KPI=null, COOK=null, ITEM=null, RN='', REC=null;
@@ -137,6 +138,12 @@ function sheetRender(){
   if(KPI==='rn'){if($('shB').dataset.cook==='rn:'+RN)return;$('shT').innerHTML='<i style="--c:var(--dim)"></i>Cambiar nombre';$('shB').innerHTML='<div style="color:var(--faint);font-size:13px;margin-bottom:8px">Cambia en casa y en compras. El nombre viejo deja de volver a compras.</div><input id="rnI" class="mvc" value="'+esc(RN)+'" maxlength="60"><button class="go2" data-rnok="1">Guardar</button>';$('shB').dataset.cook='rn:'+RN;setTimeout(()=>{const x=$('rnI');if(x){x.focus();x.select()}},50);return}
   delete $('shB').dataset.cook;
   if(KPI==='item'){const i=inv.find(x=>x.id===ITEM);if(!i){closeSheet();return}t=i.n;c='var(--dim)';b='<div class="m" style="color:var(--faint);font-size:13px;margin-bottom:10px">'+esc(i.ubi)+' · '+(i.vence?'vence '+fdate(i.vence):'sin caducidad')+(i.nota?' · '+esc(i.nota):'')+'</div>'+(()=>{const rr=recFor(i.n);return rr?'<details class="rsug"><summary><span>👨‍🍳 <b>'+esc(rr.n)+'</b></span></summary>'+recSug(rr)+'</details>':''})()+'<div class="isel">'+['Lleno','Medio','Poco'].map(v=>'<button class="a'+((i.cant||'Lleno')===v?' on':'')+'" data-cant="'+esc(i.id)+'" data-v="'+v+'">'+cantDots(v)+' '+v.toLowerCase()+'</button>').join('')+'</div>'+((i.ext||0)>=3?'<div class="warn">Ya lo extendiste '+i.ext+' veces. ¿De verdad sigue ahí y bueno?</div>':'')+vzBox(i)+'<button class="a rnb" data-rnm="'+esc(i.n)+'">✎ Cambiar nombre</button><div class="il">Lugar</div><div class="isel">'+ORD.map(u=>'<button class="a'+(i.ubi===u?' on':'')+'" data-mvu="'+esc(i.id)+'" data-v="'+u+'">'+ICO[u]+' '+u+'</button>').join('')+'</div><div class="il">Categoría</div><select class="mvc" data-mvc="'+esc(i.id)+'">'+SUPER.filter(k=>k!=='Otros').concat(['Cocinado']).map(k=>'<option'+(i.cat===k?' selected':'')+'>'+k+'</option>').join('')+'<optgroup label="Otros">'+NOFOOD.map(k=>'<option value="'+k+'"'+(i.cat===k?' selected':'')+'>'+(k==='Otro'?'Otros':k)+'</option>').join('')+'</optgroup>'+'</select><div class="iacts"><button class="a" data-acabo="'+esc(i.id)+'">Se acabó → compras</button><button class="a in" data-s="Consumido" data-id="'+esc(i.id)+'">✓ Consumido</button><button class="a out" data-s="Desperdiciado" data-id="'+esc(i.id)+'">✕ Se perdió</button></div>';}
+  if(KPI==='super'){const ck=c=>(catOf(c.n)||classify(c.n)).cat,fl=D.compras.filter(c=>c.flash),rest=D.compras.filter(c=>!c.flash),g={};
+    rest.forEach(c=>{const k=par(ck(c));(g[k]=g[k]||[]).push(c)});
+    const row=c=>'<button type="button" class="sp" data-spc="'+esc(c.id)+'"><span class="spk"></span><span class="spn">'+esc(c.n)+(c.nota?'<small>'+esc(c.nota)+'</small>':'')+((D.bot||{})[c.n]>=2?'<small class="bt">⚠ se botó ×'+D.bot[c.n]+' · compra menos</small>':'')+'</span></button>';
+    t='Súper · '+(D.compras.length?D.compras.length+' quedan':'listo');c='var(--in)';
+    b=D.compras.length?(fl.length?'<div class="sph">⚡ Para ya</div>'+fl.map(row).join(''):'')+Object.keys(g).sort(supSort).map(k=>'<div class="sph">'+gi(k)+esc(k)+'</div>'+g[k].sort((a,b)=>supSort(ck(a),ck(b))||a.n.localeCompare(b.n,'es')).map(row).join('')).join('')+'<div class="rhint" style="margin-top:14px">Toca lo que metes al carro: pasa a casa con su fecha.</div>':'<div class="empty">Todo comprado. 🎉</div>'}
+  if(KPI==='dup'){const l=dups();t='Repetidos · '+l.length;c='var(--gold)';b=l.length?'<div class="rhint">Mismo producto en varias filas. <b>Juntar</b> deja una sola (la de fecha más lejana).</div>'+l.map(g=>'<div class="dg"><div class="dgh"><b>'+esc(g[0].n)+'</b> ×'+g.length+'<button class="a in" data-dup="'+esc(norm(g[0].n))+'">Juntar</button></div>'+g.map(i=>'<div class="m">'+esc(i.ubi)+' · '+(i.vence?'vence '+fdate(i.vence):'sin caducidad')+' · '+esc((i.cant||'Lleno').toLowerCase())+'</div>').join('')+'</div>').join(''):'<div class="empty">Sin repetidos. 👌</div>'}
   if(KPI==='receta'){const r=D.rec.find(x=>x.id===REC);if(!r){closeSheet();return}t=r.n;c='var(--in)';b=recSug(r)}
   if(KPI==='rep'){const l=inv.filter(stale).sort((a,b)=>(a.rev||a.entrada||'').localeCompare(b.rev||b.entrada||''));t='Repasar casa · '+l.length;c='var(--gold)';b=l.length?'<div class="rhint">¿Sigue ahí? Toca <b>Sigue</b>, o sácalo si ya no está.</div>'+l.map(i=>invRow(i,i=>'<button class="a" data-rev="'+esc(i.id)+'">Sigue</button>'+A.acabo(i)+A.bad(i))).join('')+(l.length>1?'<button class="a go3" data-revall="1">✓ Todo lo demás sigue</button>':''):'<div class="empty">Todo revisado. 👌</div>'}
   if(KPI==='urg'){const l=inv.filter(i=>i.dias!=null&&i.dias<=2).sort((a,b)=>a.dias-b.dias);t='Por vencer';c='var(--out)';b=l.map(i=>invRow(i,i=>(i.usar?A.usar(i):'')+A.ok(i)+A.bad(i))).join('')||'<div class="empty">Nada por vencer en los próximos 2 días.</div>'}
@@ -145,8 +152,11 @@ function sheetRender(){
   if(KPI==='casa'){t='En casa · '+inv.length;c='var(--dim)';b=grouped(inv,i=>A.cant(i)+A.usar(i)+A.acabo(i)+A.ok(i)+A.bad(i))}
   $('shT').innerHTML='<i style="--c:'+c+'"></i>'+esc(t); $('shB').innerHTML=b;
 }
-function openSheet(k){KPI=k;sheetRender();$('sheet').classList.add('on');document.body.style.overflow='hidden'}
-function closeSheet(){KPI=null;COOK=null;delete $('shB').dataset.cook;$('sheet').classList.remove('on');document.body.style.overflow=''}
+function openSheet(k){KPI=k;$('sheet').classList.toggle('super',k==='super');sheetRender();$('sheet').classList.add('on');document.body.style.overflow='hidden';if(k==='super')wake(true)}
+function closeSheet(){if(KPI==='super')wake(false);KPI=null;COOK=null;delete $('shB').dataset.cook;$('sheet').classList.remove('on','super');document.body.style.overflow=''}
+// Pantalla encendida en el súper (si el navegador lo permite).
+let WL=null;function wake(on){try{if(on){if(navigator.wakeLock&&!WL)navigator.wakeLock.request('screen').then(w=>{WL=w;w.addEventListener('release',()=>{WL=null})}).catch(()=>{})}else if(WL){WL.release();WL=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&KPI==='super')wake(true)});
 document.querySelectorAll('[data-kpi]').forEach(e=>e.addEventListener('click',()=>{if(e.dataset.kpi==='flash'){setTab('compras');$('cFlash').scrollIntoView({behavior:'smooth',block:'start'});return}openSheet(e.dataset.kpi)}));
 $('shX').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -222,7 +232,8 @@ function menuRender(){
   $('menu').innerHTML=days.map(d=>{const it=P.filter(x=>x.fecha===d);
     return '<div class="pday'+(d===t?' hoy':'')+'"><div class="dl">'+dayLbl(d)+'</div><div class="pitems">'+it.map(x=>{const r=x.rec&&D.rec.find(y=>y.id===x.rec);
       return '<span class="pchip'+(r?' r':'')+'"'+(r?' data-prec="'+esc(r.id)+'"':'')+'>'+(r?'👨‍🍳 ':'')+esc(x.plato)+(r&&r.faltan.length?' <small>falta '+r.faltan.length+'</small>':'')+'<button type="button" class="px" data-pdel="'+esc(x.id)+'" title="Quitar">✕</button></span>'}).join('')+
-      '<form class="padd" data-fecha="'+d+'"><input list="recList" placeholder="'+(it.length?'+ otro plato':'¿Qué vas a comer?')+'" maxlength="120" enterkeyhint="done"></form></div></div>'}).join('');
+      '<form class="padd" data-fecha="'+d+'"><input list="recList" placeholder="'+(it.length?'+ otro plato':'¿Qué vas a comer?')+'" maxlength="120" enterkeyhint="done"></form></div></div>'}).join('')+
+    (()=>{const f=planFalta();return f.length?'<button class="a pfalt" data-pfalt="1">🛒 Falta para el plan: '+esc(f.slice(0,4).join(', '))+(f.length>4?' y '+(f.length-4)+' más':'')+' → a compras</button>':''})();
 }
 // Recibo
 const HE2ES=[[/מלפפון/,'Pepino'],[/קישוא/,'Zucchini'],[/בצל סגול/,'Cebolla morada'],[/בצל/,'Cebolla blanca'],[/שום/,'Ajo'],[/ביצ/,'Huevos'],[/בולגרית/,'Queso búlgaro 5%'],[/גבינת שמנת|גבינה לבנה/,'Queso crema'],[/לבנה/,'Labneh'],[/יוגורט/,'Yogur griego'],[/שמנת מתוקה|שמנת לבישול|שמנת/,'Crema de leche'],[/פטרוזיליה/,'Perejil'],[/כוסברה/,'Cilantro'],[/נענע/,'Nana'],[/בננ/,'Banana'],[/תפוח אדמה|תפו"?א/,'Papas'],[/תפוח/,'Manzana'],[/אורז/,'Arroz blanco'],[/קינואה/,'Quinoa'],[/עדשים/,'Lentejas rojas'],[/טונה/,'Atún en lata'],[/פיתה|פיתות/,'Pan pita'],[/חזה עוף/,'Pechuga de pollo'],[/בשר טחון/,'Carne molida'],[/סלמון/,'Salmón'],[/אבוקדו/,'Aguacate'],[/עגבני/,'Tomate'],[/גזר/,'Zanahoria'],[/חציל/,'Berenjena'],[/פלפל/,'Pimiento'],[/חסה/,'Lechuga'],[/לימון/,'Limón'],[/טחינה/,'Tahini'],[/חומוס/,'Hummus'],[/במבה/,'Bamba'],[/שיבולת/,'Avena'],[/צ.יה/,'Chía'],[/חמאה/,'Mantequilla'],[/סודה|מוגז/,'Agua con gas'],[/בירה/,'Cerveza'],[/שוקולד/,'Chocolate amargo'],[/לחם/,'Pan integral'],[/חלב/,'Leche']];
@@ -236,6 +247,13 @@ async function onRecibo(file){
   GS().withSuccessHandler(txt=>{busy();RCPT=parseRecibo(txt);if(!RCPT.length){toast('No encontré productos en la foto');return}KPI='recibo';delete $('shB').dataset.cook;sheetRender();$('sheet').classList.add('on');document.body.style.overflow='hidden'}).withFailureHandler(e=>{busy();toast('No pude leer el recibo: '+e.message)}).leerRecibo(b64,'image/jpeg');
 }
 const catOf=n=>D.cat.find(c=>c.n===n);
+// Se botó 2+ veces en 90 días → aviso en compras.
+const botTag=n=>{const k=(D.bot||{})[n]||0;return k>=2?'<div class="m bt">⚠ se botó ×'+k+' en 3 meses · compra menos</div>':''};
+// Duplicados: mismo nombre en casa, sin contar sobras.
+const dups=()=>{const g={};D.inv.filter(i=>i.tipo!=='Sobra').forEach(i=>{const k=norm(i.n);(g[k]=g[k]||[]).push(i)});return Object.values(g).filter(l=>l.length>1)};
+// Lo que falta para los platos del plan de los próximos 7 días.
+const planFalta=()=>{const t=fmt(new Date()),have=new Set(D.inv.map(i=>norm(i.n))),inL=new Set(D.compras.map(c=>norm(c.n))),out=[];
+  (D.plan||[]).filter(x=>x.fecha>=t&&x.fecha<=plus(t,6)&&x.rec).forEach(x=>{const r=D.rec.find(y=>y.id===x.rec);if(r)r.ing.forEach(n=>{const k=norm(n);if(!have.has(k)&&!inL.has(k)&&!out.some(o=>norm(o)===k))out.push(n)})});return out};
 const rmInv=id=>{D.inv=D.inv.filter(i=>i.id!==id)};
 function compraLocal(n,origen){if(origen==='Manual'||origen==='Se acabó'){const k=D.cat.find(c=>c.n===n);if(k)k.ret=false}if(D.compras.some(c=>c.n===n))return null;const id=newId('COM');D.compras.push({id,n,nota:'',origen,flash:false});return id}
 // Lo que sale de casa vuelve a compras (menos las sobras cocinadas).
@@ -273,6 +291,10 @@ const ACT={
   sug(n){const S=JSON.stringify(D);const cid=compraLocal(n,'Habitual');if(!cid)return;apply(n+' a la lista');later(S,'addCompras',[[n,cid]],'Habitual')},
   rev(ids){if(!ids.length)return;const S=JSON.stringify(D),t=fmt(new Date());ids.forEach(id=>{const i=D.inv.find(x=>x.id===id);if(i)i.rev=t});apply(ids.length>1?ids.length+' siguen en casa':(D.inv.find(x=>x.id===ids[0])||{n:''}).n+' sigue en casa');later(S,'revisar',ids)},
   planAdd(d,txt){txt=capi(String(txt||'').trim().replace(/\s+/g,' '));if(!txt)return;const S=JSON.stringify(D),r=matchRec(txt),id=newId('PLN');(D.plan=D.plan||[]).push({id,fecha:d,plato:txt,rec:r?r.id:''});apply(dayLbl(d)+': '+txt+(r?' (receta)':''));later(S,'planAdd',id,d,txt,r?r.id:'')},
+  planFalt(){const S=JSON.stringify(D),l=planFalta().map(n=>{const cid=compraLocal(n,'Plan');if(cid&&!catOf(n))D.cat.push(Object.assign({n},classify(n)));return [n,cid]}).filter(p=>p[1]);if(!l.length)return;apply(l.length+' a compras para el plan');later(S,'addCompras',l,'Plan')},
+  dup(k){const S=JSON.stringify(D),g=D.inv.filter(i=>i.tipo!=='Sobra'&&norm(i.n)===k);if(g.length<2)return;
+    const keep=g.slice().sort((a,b)=>(b.vence||'9999').localeCompare(a.vence||'9999')||(b.entrada||'').localeCompare(a.entrada||''))[0],rm=g.filter(i=>i!==keep);
+    rm.forEach(i=>rmInv(i.id));apply(keep.n+': '+g.length+' → 1');later(S,'salidaMany',rm.map(i=>[i.id,'Eliminado','']));if(KPI==='dup'&&!dups().length)setTimeout(closeSheet,600)},
   planDel(id){const S=JSON.stringify(D),x=(D.plan||[]).find(y=>y.id===id);if(!x)return;D.plan=D.plan.filter(y=>y.id!==id);apply(x.plato+' quitado');later(S,'planDel',id)},
   menuPick(id,o){const S=JSON.stringify(D);const m=(D.menu||[]).find(x=>x.id===id);if(!m)return;m.elegida=m.elegida===o?'':o;apply(m.elegida?m.elegida+' elegido':'Sin elegir');later(S,'elegirMenu',id,m.elegida)},
   rcok(){const S=JSON.stringify(D);const names=[...document.querySelectorAll('[data-rk]')].filter(x=>x.checked).map(x=>($('shB').querySelector('[data-rn="'+x.dataset.rk+'"]').value||'').trim()).filter(Boolean);if(!names.length){closeSheet();return}
@@ -315,6 +337,11 @@ document.addEventListener('click',e=>{
   if(d.cookok){e.stopPropagation();ACT.cookok(d.cookok);return}
   if(d.tg){const k=d.tg;if(k==='on')tgCall('avisoOn','Aviso activado · '+$('bellT').value,$('bellT').value);else if(k==='off')tgCall('avisoOff','Aviso apagado');else if(k==='ahora')tgCall('avisoAhora','Evento actualizado en tu calendario');return}
   if(d.rep){openSheet('rep');return}
+  if(d.dupk){openSheet('dup');return}
+  if(d.dup){ACT.dup(d.dup);return}
+  if(d.pfalt){ACT.planFalt();return}
+  if(d.superb){openSheet('super');return}
+  if(d.spc){if(!b.classList.contains('done')){b.classList.add('done');setTimeout(()=>ACT.comprado(d.spc),300)}return}
   if(d.rev){ACT.rev([d.rev]);return}
   if(d.revall){ACT.rev(D.inv.filter(stale).map(i=>i.id));return}
   if(d.pdel){e.stopPropagation();ACT.planDel(d.pdel);return}
@@ -355,7 +382,8 @@ $('aMore').addEventListener('click',()=>$('addForm').classList.toggle('open'));
 function mesRender(){
   const m=D&&D.mes,el=$('mes');if(!m||!(m.comido+m.botado)){el.hidden=true;return}
   const t=m.comido+m.botado,p=Math.round(m.botado*100/t);
-  el.hidden=false;el.innerHTML='<b>'+esc(capi(m.nombre))+'</b> · '+m.comido+' comidos · <span class="w">'+m.botado+' botados ('+p+'%)</span>'+(m.top&&m.top.length?' · se te pierde: '+m.top.map(x=>esc(x[0])+(x[1]>1?' ×'+x[1]:'')).join(', '):'');
+  el.hidden=false;el.innerHTML='<b>'+esc(capi(m.nombre))+'</b> · '+m.comido+' comidos · <span class="w">'+m.botado+' botados ('+p+'%)</span>'+(m.top&&m.top.length?' · se te pierde: '+m.top.map(x=>esc(x[0])+(x[1]>1?' ×'+x[1]:'')).join(', '):'')+
+    (()=>{const q=m.prev;if(!q||!(q.comido+q.botado))return'';const pp=Math.round(q.botado*100/(q.comido+q.botado));return ' · <span class="'+(p<=pp?'g':'w')+'">'+(p<pp?'▼ mejor':p>pp?'▲ peor':'igual')+' que '+esc(q.nombre)+' ('+pp+'%)</span>'})();
 }
 function capi(s){return String(s||'').replace(/^./,c=>c.toUpperCase())}
 /* ---------- deslizar: derecha = consumido, izquierda = se perdió ---------- */
@@ -378,7 +406,7 @@ function peekRender(){
   const urg=D.inv.filter(i=>i.dias!=null&&i.dias<=2).sort((a,b)=>a.dias-b.dias),venc=urg.filter(i=>i.dias<0).length;
   $('pk_cUrg').innerHTML=hd(urg.length,venc?venc+' ya vencidos':'por vencer','var(--out)')+'<div class="pcs">'+(urg.length?urg.slice(0,12).map(i=>pk(esc(i.n),i.dias<=0?'r':'y')).join('')+(urg.length>12?pk('+'+(urg.length-12)):''):none)+'</div>';
   const pl={};D.inv.forEach(i=>{pl[i.ubi]=(pl[i.ubi]||0)+1});
-  $('pk_cDesp').innerHTML=(D.inv.some(stale)?'<div class="pcs"><span class="pk y">🧹 '+D.inv.filter(stale).length+' por repasar</span></div>':'')+'<div class="pgrid">'+Object.keys(pl).sort((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99)).map(u=>'<div class="pg">'+gi(u)+'<span class="pn">'+pl[u]+'</span><span class="pl">'+esc(u)+'</span></div>').join('')+'</div>';
+  {const dn=dups().length;$('pk_cDesp').innerHTML=(D.inv.some(stale)||dn?'<div class="pcs">'+(D.inv.some(stale)?'<span class="pk y">🧹 '+D.inv.filter(stale).length+' por repasar</span>':'')+(dn?'<span class="pk y">🔁 '+dn+' repetido'+(dn>1?'s':'')+'</span>':'')+'</div>':'')+'<div class="pgrid">'+Object.keys(pl).sort((a,b)=>((ORD.indexOf(a)+99)%99)-((ORD.indexOf(b)+99)%99)).map(u=>'<div class="pg">'+gi(u)+'<span class="pn">'+pl[u]+'</span><span class="pl">'+esc(u)+'</span></div>').join('')+'</div>';}
   const fl=D.compras.filter(c=>c.flash);
   $('pk_cFlash').innerHTML=hd(fl.length,'para comprar ya','var(--gold)')+'<div class="pcs">'+(fl.length?fl.slice(0,14).map(c=>pk(esc(c.n),'y')).join('')+(fl.length>14?pk('+'+(fl.length-14)):''):none)+'</div>';
   const rest=D.compras.filter(c=>!c.flash),cg={};rest.forEach(c=>{const k=par((catOf(c.n)||classify(c.n)).cat);cg[k]=(cg[k]||0)+1});
