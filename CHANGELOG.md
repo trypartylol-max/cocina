@@ -76,3 +76,11 @@
 - La sección "Todavía está bueno · vence en… +1/+2/+3/+1 semana" pasa a un bloque **⏳ Vence** con el estado actual en color (vencido / hoy / mañana / en N días + fecha) y atajos en una fila: **Hoy · Mañana · +3 días · +1 sem · 📅** (calendario para cualquier fecha). La opción marcada es la fecha actual.
 - Elegir una fecha anterior a la actual = "usar antes" (no cuenta como extensión); posterior = extender (cuenta para el aviso de la 3.ª vez). "Quitar fecha manual" deshace el "usar antes".
 - El botón "⚡ Usar primero" de la ficha se quita (lo cubren Hoy / Mañana).
+
+## 2026-12-14 — Cinco mejoras (backend v33)
+- **Plan → compras:** botón "🛒 Falta para el plan" bajo el plan de comidas; pasa a Compras lo que falta para las recetas de los próximos 7 días.
+- **Siri responde:** preguntas por el atajo ("¿qué tengo que usar?", "¿qué como hoy/mañana?", "¿qué falta comprar?", "¿tengo X?"). `consultar_` en `capturar`. "tengo X" sin signo de pregunta sigue agregando a casa.
+- **Modo súper:** botón en Compras; lista a pantalla completa por pasillo, letra grande, pantalla encendida (Wake Lock); tocar = comprado → casa con su fecha.
+- **Botados:** `getData` devuelve `bot` (botados en 90 días) y `mes.prev`; en compras aparece "⚠ se botó ×N · compra menos" y el resumen del mes compara con el mes anterior.
+- **Juntar repetidos:** botón 🔁 en Inventario; deja una sola fila (la de fecha más lejana), las demás salen como `Eliminado` (no vuelven a compras).
+- Datos: Yogur griego y Salsa aioli → Nevera (inventario y catálogo).
