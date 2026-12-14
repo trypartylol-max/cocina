@@ -86,10 +86,14 @@ function split_(s) { return String(s || '').split(',').map(x => x.trim()).filter
 
 // Resumen del mes: comidos vs botados (por fecha de salida) y lo que más se bota.
 function mes_(invAll) {
-  const mk = Utilities.formatDate(new Date(), TZ, 'yyyy-MM'), M = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  const rows = invAll.filter(o => (o.Salida === 'Consumido' || o.Salida === 'Desperdiciado') && o.Fecha_salida && ymd_(o.Fecha_salida).slice(0, 7) === mk);
+  const M = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const mk = Utilities.formatDate(new Date(), TZ, 'yyyy-MM'), y = Number(mk.slice(0, 4)), m = Number(mk.slice(5));
+  const pk = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
+  const de = k => invAll.filter(o => (o.Salida === 'Consumido' || o.Salida === 'Desperdiciado') && o.Fecha_salida && ymd_(o.Fecha_salida).slice(0, 7) === k);
+  const rows = de(mk), prev = de(pk), nb = l => l.filter(o => o.Salida === 'Desperdiciado').length;
   const bot = {}; rows.filter(o => o.Salida === 'Desperdiciado').forEach(o => { bot[o.Ingrediente] = (bot[o.Ingrediente] || 0) + 1; });
-  return { nombre: M[Number(mk.slice(5)) - 1], comido: rows.filter(o => o.Salida === 'Consumido').length, botado: rows.length - rows.filter(o => o.Salida === 'Consumido').length, top: Object.keys(bot).map(k => [k, bot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 3) };
+  return { nombre: M[m - 1], comido: rows.length - nb(rows), botado: nb(rows), top: Object.keys(bot).map(k => [k, bot[k]]).sort((a, b) => b[1] - a[1]).slice(0, 3),
+    prev: { nombre: M[Number(pk.slice(5)) - 1], comido: prev.length - nb(prev), botado: nb(prev) } };
 }
 function getData() {
   seedRecetas_();
@@ -98,7 +102,8 @@ function getData() {
   const t = today_();
   const cat = rows_('Catalogo').rows.map(c => ({ n: c.Ingrediente, cat: c.Categoria, tipo: c.Tipo, dias: c.Dias_vida, ubi: c.Ubicacion_habitual, ret: isTrue_(c.Retirado) }));
   const invAll = rows_('Inventario').rows, hist = {};
-  invAll.forEach(o => { if (o.Salida === 'Consumido') hist[o.Ingrediente] = (hist[o.Ingrediente] || 0) + 1; });
+  const bot = {}, b90 = new Date(t.getTime() - 90 * 864e5);
+  invAll.forEach(o => { if (o.Salida === 'Consumido') hist[o.Ingrediente] = (hist[o.Ingrediente] || 0) + 1; if (o.Salida === 'Desperdiciado' && o.Fecha_salida && asDate_(o.Fecha_salida) >= b90) bot[o.Ingrediente] = (bot[o.Ingrediente] || 0) + 1; });
   const inv = invAll.filter(o => !o.Salida).map(o => {
     const x = o.Vence_nuevo ? asDate_(o.Vence_nuevo) : null, v0 = x || vence_(o), u = o.Usar_antes ? asDate_(o.Usar_antes) : null;
     const v = u && (!v0 || u < v0) ? u : v0, dias = v ? Math.round((v - t) / 864e5) : null;
@@ -110,7 +115,7 @@ function getData() {
     return { id: r.ID, n: r.Nombre, tipo: r.Tipo_comida, pasos: r.Pasos_notas, estado: r.Estado, flex: r.Flexibilidad, min: r.Tiempo_min, link: r.Link, ing, tengo, faltan, rescata, score: rescata.length * 10 + tengo.length - faltan.length * 3 };
   }).sort((a, b) => b.score - a.score);
   const compras = rows_('Lista_de_Compras').rows.filter(c => c.Comprado !== true && String(c.Comprado).toUpperCase() !== 'TRUE').map(c => ({ id: c.ID, n: c.Ingrediente, nota: c.Cantidad_nota, origen: c.Origen, flash: c.Flash === true || String(c.Flash).toUpperCase() === 'TRUE' }));
-  return { hoy: ymd_(t), inv, rec, compras, cat, hist, menu: menuRows_(t), plan: planRows_(t), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
+  return { hoy: ymd_(t), inv, rec, compras, cat, hist, bot, menu: menuRows_(t), plan: planRows_(t), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
 }
 
 // Acciones rápidas: el cliente ya actualizó la pantalla; aquí solo se escribe en la hoja.
@@ -530,8 +535,47 @@ function planDeVoz_(ymd, resto, original) {
   L.forEach(p => planAdd('PLN-' + Utilities.getUuid().slice(0, 8).toUpperCase(), ymd, cap_(p), recDeTexto_(p)));
   return 'Plan del ' + ymd + ': ' + L.map(cap_).join(', ') + '.';
 }
+// Preguntas por voz: "¿qué tengo que usar?", "¿qué como hoy?", "¿qué falta comprar?", "¿tengo huevos?".
+function consultar_(texto, t) {
+  // "tengo/hay X" sin signo de pregunta sigue siendo una orden ("tengo huevos" → casa).
+  const preg = (/[?¿]/.test(String(texto)) || /^(que|cual|cuales|cuanto|cuantos|cuantas)\b/.test(t)) && !/^hay que /.test(t);
+  if (!preg) return null;
+  const lista = (a, n) => a.slice(0, n).join(', ') + (a.length > n ? ' y ' + (a.length - n) + ' más' : '');
+  if (/(vence|vencer|caduca|usar|urgente|echa a perder|se va a dañar|se dana)/.test(t)) {
+    const d = getData(), l = d.inv.filter(i => i.dias != null && i.dias <= 2).sort((a, b) => a.dias - b.dias);
+    if (!l.length) return 'Nada vence en los próximos dos días.';
+    const g = k => l.filter(i => k(i.dias)).map(i => i.n), v = g(x => x < 0), h = g(x => x === 0), p = g(x => x > 0), out = [];
+    if (v.length) out.push('Ya vencido: ' + lista(v, 5)); if (h.length) out.push('Vence hoy: ' + lista(h, 5)); if (p.length) out.push('Pronto: ' + lista(p, 5));
+    return out.join('. ') + '.';
+  }
+  if (/(como|cocino|ceno|almuerzo|desayuno|plan|toca|hago de comer|preparo)/.test(t)) {
+    const d = getData(), man = /manana/.test(t), f = man ? Utilities.formatDate(new Date(today_().getTime() + 864e5 + 3 * 3600e3), TZ, 'yyyy-MM-dd') : d.hoy;
+    const p = (d.plan || []).filter(x => x.fecha === f).map(x => x.plato);
+    if (p.length) return (man ? 'Mañana' : 'Hoy') + ' tienes: ' + p.join(', ') + '.';
+    const r = d.rec.filter(x => x.faltan.length === 0).slice(0, 3).map(x => x.n);
+    return 'No hay plan para ' + (man ? 'mañana' : 'hoy') + '.' + (r.length ? ' Con lo que hay puedes hacer: ' + r.join(', ') + '.' : '');
+  }
+  if (/(comprar|compras|compro|lista|falta)/.test(t)) {
+    const c = rows_('Lista_de_Compras').rows.filter(x => !isTrue_(x.Comprado)), f = c.filter(x => isTrue_(x.Flash)).map(x => x.Ingrediente), r = c.filter(x => !isTrue_(x.Flash)).map(x => x.Ingrediente);
+    if (!c.length) return 'La lista de compras está vacía.';
+    return (f.length ? 'Para ya: ' + lista(f, 8) + '. ' : '') + (r.length ? (f.length ? 'Además ' : 'En la lista: ') + lista(r, f.length ? 6 : 10) + '.' : '');
+  }
+  const m = t.match(/^(?:me )?(?:tengo|hay|queda|quedan|me queda|me quedan)\s+(.+)$/);
+  if (m) {
+    const d = getData(), out = [];
+    partes_(m[1].replace(/\b(en casa|todavia|aun|algo)\b/g, '').trim()).forEach(q => {
+      const n = nombre_(q, d.inv.map(i => i.n));
+      if (!n) { out.push('No tienes ' + q); return; }
+      const it = d.inv.filter(i => i.n === n), i = it[0];
+      out.push('Sí, ' + n + (it.length > 1 ? ' (' + it.length + ')' : '') + ' en ' + String(i.ubi || 'casa').toLowerCase() + (i.cant && i.cant !== 'Lleno' ? ', queda ' + i.cant.toLowerCase() : '') + (i.dias != null && i.dias <= 2 ? (i.dias < 0 ? ', ya vencido' : i.dias === 0 ? ', vence hoy' : ', vence pronto') : ''));
+    });
+    return out.join('. ') + '.';
+  }
+  return 'Puedes preguntarme: qué tengo que usar, qué como hoy, qué falta comprar, o si tienes algo.';
+}
 function capturar(texto) {
   const t = nrm_(texto); if (!t) return 'No escuché nada.';
+  { const r = consultar_(texto, t); if (r) return r; }
   let tipo = null, resto = '';
   for (const [k, re] of CAP_) { const m = t.match(re); if (m) { tipo = k; resto = m[1]; if (k === 'plan') { const f = diaDe_(m[1]); return planDeVoz_(f, m[2], texto); } break; } }
   if (!tipo) { tipo = 'compra'; resto = t; } // por defecto: a la lista de compras
