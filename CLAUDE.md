@@ -25,3 +25,8 @@ App personal de inventario de cocina. Proyecto **independiente** de SHAAH: no us
 ## Diseño
 - Móvil (≤900 px): pestañas abajo (Casa / Compras / Cocinar), cifras en una fila, deslizar ✓/✕.
 - Compu (>900 px): 3 columnas a pantalla completa con scroll propio; tarjetas plegadas con vista previa grande. Se juzga a 2560 px.
+
+## Sesiones en la nube
+- Entorno **David · Proyectos**.
+- `main` está protegida: solo entra por PR.
+- PRs y merge con `gh api` (REST); `gh pr` no funciona.
