@@ -84,3 +84,9 @@
 - **Botados:** `getData` devuelve `bot` (botados en 90 días) y `mes.prev`; en compras aparece "⚠ se botó ×N · compra menos" y el resumen del mes compara con el mes anterior.
 - **Juntar repetidos:** botón 🔁 en Inventario; deja una sola fila (la de fecha más lejana), las demás salen como `Eliminado` (no vuelven a compras).
 - Datos: Yogur griego y Salsa aioli → Nevera (inventario y catálogo).
+
+## 2026-12-16 — Ajustes de vista (móvil y compu)
+- Solo presentación (CSS en `index.html`); sin cambios de funciones, textos ni datos.
+- Móvil: botones y zonas táctiles de al menos ~40 px (✓ ✕ ⏳ ⚡, filtros, chips, ✕ del plan, casillas); nombres y detalles de las filas en hasta 2 líneas en vez de cortarse; "⋯ 📷 +" del Agregar abierto ya no se aplastan; la ficha con nombre largo ya no tapa "Cerrar"; cantidad lleno/medio/poco en una fila; el modo súper respeta la muesca del iPhone.
+- Compu: el campo Agregar ya no queda estrecho; en cada columna solo la última tarjeta abierta llena el alto (sin hueco vacío dentro de "Usar primero" a 2560 px); las vistas previas largas ("Mañana · …") y los recuadros del inventario ya no se salen de la tarjeta.
+- Ambos: la insignia "vencido/mañana" cabe en su recuadro; fondo oscuro también fuera del degradado.
