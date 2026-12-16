@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612140640">
+<meta name="cocina-v" content="202612160322">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -319,6 +319,49 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .spk{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--dim)}
 .sp.done{opacity:.35;transform:translateX(12px)}.sp.done .spk{background:var(--in);border-color:var(--in)}
 @media (min-width:901px){.sheet.super .box{height:92vh;border-radius:var(--r-lg)}}
+/* ---------- ajustes de vista (móvil y compu) ---------- */
+html,body{background-color:var(--bg)}
+.badge{flex-basis:52px;width:52px;padding:0 2px}
+.sheet .top h3{min-width:0;overflow-wrap:anywhere}
+.sheet .top h3 i{flex:none}
+#shX{flex:none;margin-left:12px}
+#shB .isel:has(>.a:nth-child(3):last-child) .a{min-width:0}
+.peek .pk{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pchip small{white-space:nowrap}
+.pday{grid-template-columns:88px 1fr}
+.pg{min-width:0}.pg .pl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:901px){
+  #aIng{flex:2 1 0}#aNota{flex:1.3 1 0}#aTipo{flex:0 0 138px}#aCant{flex:0 0 98px}
+  .pgrid{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}.pg{padding:18px 16px}
+  /* solo la última tarjeta abierta de cada columna llena el alto (sin huecos dentro de las de arriba) */
+  .col>.card:not(.min){flex:0 0 auto}
+  .col>.card:not(.min):last-child{flex:1 0 auto}
+}
+@media (max-width:900px){
+  .card{padding:16px 16px}
+  .item{gap:10px}
+  .it .n,.it .m{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+  .a{height:40px;min-width:40px}
+  .a.allf{height:40px}
+  .a.rt,.a.fz{min-width:40px}
+  .fc{height:40px}
+  .padd input{height:40px}
+  .bellpop input{height:40px}
+  .px{position:relative}.px::after{content:"";position:absolute;inset:-8px -6px}
+  #shB .vzc .a{height:40px}
+  .rs-x,.vzx{padding:10px 0}
+  .px{padding:8px 6px;margin:-6px -2px -6px 0}
+  .qx{width:36px;height:36px;right:6px}
+  .chk,.spk{position:relative}
+  .chk::after{content:"";position:absolute;inset:-8px}
+  button.chip{padding:10px 12px}
+  .cadd .a{height:44px!important}
+  .ibtn{height:42px}.ibtn.ico{width:42px}
+  .addbar>button,.addbar>.cam{min-height:46px}
+  .addbar.open>button,.addbar.open>.cam,.addbar.open>#aMore{flex:1 1 0}
+  .sheet.super{padding-top:env(safe-area-inset-top)}
+  .tabs button{min-height:48px}
+}
 </style>
 </head>
 <body>
