@@ -101,3 +101,7 @@
 - Si al abrir llega una versión nueva y la app se recarga sola, el modo súper sigue abierto.
 - Pensado para un atajo de iPhone "Modo súper" (Abrir URL), sin ícono nuevo en la pantalla de inicio.
 - Compu: con la tarjeta de Compras plegada, el botón "🛒 Modo súper · N" sigue visible debajo de la vista previa.
+
+## 2026-12-18 — Arreglo del link al modo súper
+- El link `?super=1` ya no se pierde si la app pide entrar con Google antes de cargar (se guarda en la sesión del navegador hasta abrir el súper).
+- Si añades Cocina a la pantalla de inicio desde ese link, el ícono se llama "Súper" y abre directo en el modo súper (`manifest-super.webmanifest`). El ícono normal de Cocina sigue igual.
