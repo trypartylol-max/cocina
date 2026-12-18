@@ -43,7 +43,9 @@ function derive(){
 }
 function save(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
 let LASTMSG='', UNDO=null;
-function apply(msg){derive();save();render();sheetRender();searchRender();menuRender();tgRender();tabsRender();mesRender();peekRender();gtop();if(msg){LASTMSG=msg;toast(msg)}}
+// Link directo al modo súper (?super=1 o #super), p. ej. desde un atajo de Siri: se abre una vez con los datos y se quita del link.
+let DEEP=(()=>{try{const u=new URL(location.href),on=u.searchParams.has('super')||u.hash==='#super';if(on){u.searchParams.delete('super');if(u.hash==='#super')u.hash='';history.replaceState(null,'',u.pathname+u.search+u.hash)}return on}catch(e){return false}})();
+function apply(msg){derive();save();render();sheetRender();searchRender();menuRender();tgRender();tabsRender();mesRender();peekRender();gtop();if(msg){LASTMSG=msg;toast(msg)}if(DEEP&&D){DEEP=false;openSheet('super')}}
 // Deshacer: el guardado espera 5 s; si tocas Deshacer, se cancela y vuelve todo como estaba.
 function commit(){if(!UNDO)return;clearTimeout(UNDO.t);const u=UNDO;UNDO=null;pending--;srv(u.fn,...u.args)}
 function later(snap,fn,...args){commit();pending++;busy();UNDO={snap,fn,args,t:setTimeout(commit,5000)};toast(LASTMSG,true)}
@@ -396,7 +398,7 @@ document.addEventListener('touchend',()=>{if(!it)return;const el=it;it=null;el.c
 
 /* ---------- auto-actualización: si hay versión nueva publicada, recarga sin caché ---------- */
 (()=>{const cur=(document.querySelector('meta[name="cocina-v"]')||{}).content||'';
-const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&cur&&j.v!==cur&&!pending&&!location.search.includes('v='+j.v))location.replace(location.pathname+'?v='+j.v)}).catch(()=>{});
+const chk=()=>fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&cur&&j.v!==cur&&!pending&&!location.search.includes('v='+j.v))location.replace(location.pathname+'?v='+j.v+(KPI==='super'||DEEP?'&super=1':''))}).catch(()=>{});
 setTimeout(chk,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});})();
 
 /* ---------- vista rápida en tarjetas plegadas ---------- */

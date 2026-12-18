@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612180504">
+<meta name="cocina-v" content="202612180754">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -302,6 +302,8 @@ details.g>summary{user-select:none;-webkit-user-select:none}
   .col>.card:not(.min){flex:1 0 auto}
   .card.min{padding:24px 28px}
   .card.min h2{font-size:17px}
+  /* Compras plegada: el botón de Modo súper sigue a mano, bajo la vista previa */
+  .card.min>#superB:not([hidden]){display:block!important;margin:16px 0 0}
   .ph1 .pn{font-size:64px}.ph1 .pl{font-size:16px}
   .ptop .pt{font-size:30px}.ptop .pl{font-size:16px}
   .pg{padding:18px 20px}.pg .pn{font-size:48px}.pg .gi{font-size:22px}.pg .pl{font-size:15px}
@@ -437,6 +439,6 @@ html,body{background-color:var(--bg)}
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="api.js?v=33f95b36"></script>
-<script src="app.js?v=839a298d"></script>
+<script src="app.js?v=2294db28"></script>
 </body>
 </html>
