@@ -95,3 +95,8 @@
 - Móvil: botón flotante 🛒 redondo abajo a la derecha, encima de las pestañas, con el número de cosas por comprar. Se ve en Casa, Compras y Cocinar mientras la lista tenga algo.
 - Compu: botón "🛒 Modo súper · N" arriba a la derecha de la cabecera.
 - Los dos abren el modo súper; el botón de la tarjeta Compras sigue igual. Con el botón flotante visible, el aviso de abajo sube para no taparse.
+
+## 2026-12-18 — Link directo al modo súper (para Siri)
+- `…/cocina/?super=1` (o `#super`) abre Cocina con el modo súper ya abierto, también con la lista vacía ("Todo comprado"). Se abre una sola vez: el parámetro se quita del link, así que recargar no lo vuelve a abrir.
+- Si al abrir llega una versión nueva y la app se recarga sola, el modo súper sigue abierto.
+- Pensado para un atajo de iPhone "Modo súper" (Abrir URL), sin ícono nuevo en la pantalla de inicio.
