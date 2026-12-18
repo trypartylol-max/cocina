@@ -90,3 +90,8 @@
 - Móvil: botones y zonas táctiles de al menos ~40 px (✓ ✕ ⏳ ⚡, filtros, chips, ✕ del plan, casillas); nombres y detalles de las filas en hasta 2 líneas en vez de cortarse; "⋯ 📷 +" del Agregar abierto ya no se aplastan; la ficha con nombre largo ya no tapa "Cerrar"; cantidad lleno/medio/poco en una fila; el modo súper respeta la muesca del iPhone.
 - Compu: el campo Agregar ya no queda estrecho; en cada columna solo la última tarjeta abierta llena el alto (sin hueco vacío dentro de "Usar primero" a 2560 px); las vistas previas largas ("Mañana · …") y los recuadros del inventario ya no se salen de la tarjeta.
 - Ambos: la insignia "vencido/mañana" cabe en su recuadro; fondo oscuro también fuera del degradado.
+
+## 2026-12-18 — Modo súper a un toque
+- Móvil: botón flotante 🛒 redondo abajo a la derecha, encima de las pestañas, con el número de cosas por comprar. Se ve en Casa, Compras y Cocinar mientras la lista tenga algo.
+- Compu: botón "🛒 Modo súper · N" arriba a la derecha de la cabecera.
+- Los dos abren el modo súper; el botón de la tarjeta Compras sigue igual. Con el botón flotante visible, el aviso de abajo sube para no taparse.

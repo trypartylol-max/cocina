@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612160322">
+<meta name="cocina-v" content="202612180504">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -362,6 +362,17 @@ html,body{background-color:var(--bg)}
   .sheet.super{padding-top:env(safe-area-inset-top)}
   .tabs button{min-height:48px}
 }
+/* Modo súper a un toque: botón en la cabecera (compu) y botón flotante (móvil) */
+.hsup{color:var(--in)!important;border-color:color-mix(in srgb,var(--in) 40%,#2c3440)!important}
+.fab{display:none}
+@media (max-width:900px){
+  .hsup{display:none!important}
+  .fab:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:14;width:56px;height:56px;border-radius:50%;border:1px solid color-mix(in srgb,var(--in) 45%,var(--line));background:#16231e;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:0}
+  .fab:active{transform:scale(.94)}
+  .fab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--in);color:#06140e;font-size:12px;line-height:20px;font-weight:700;box-sizing:border-box}
+  body.hasfab .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  body.hasfab{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -373,6 +384,7 @@ html,body{background-color:var(--bg)}
       <span class="bellw"><button class="ibtn bell" id="bell" type="button" title="Aviso diario">🔕</button><div class="bellpop" id="bellPop" hidden><input type="time" id="bellT" step="300" value="12:00"><button class="a" id="bellB" type="button" data-tg="on">Activar</button></div></span>
       <button class="ibtn big" id="allTog" type="button" title="Colapsar todo"><span>⊟</span>Colapsar</button>
       <button class="ibtn ico" id="reload" type="button" title="Actualizar">↻</button>
+      <button class="ibtn big hsup" id="superH" data-superb="1" type="button" title="Modo súper" hidden></button>
     </div>
   </header>
 
@@ -417,6 +429,7 @@ html,body{background-color:var(--bg)}
   <div class="mes" id="mes" data-tab="casa" hidden></div>
 </main>
 <nav class="tabs" id="tabs"><button type="button" data-tabgo="casa"><span class="ti">🏠</span>Casa<b id="tbCasa"></b></button><button type="button" data-tabgo="compras"><span class="ti">🛒</span>Compras<b id="tbComp"></b></button><button type="button" data-tabgo="cocinar"><span class="ti">👨‍🍳</span>Cocinar<b id="tbCoc"></b></button></nav>
+<button class="fab" id="superF" data-superb="1" type="button" title="Modo súper" aria-label="Modo súper" hidden>🛒<b id="superFN"></b></button>
 <div class="sheet" id="sheet"><div class="box"><div class="top"><h3 id="shT"></h3><button class="a" id="shX" type="button">Cerrar</button></div><div id="shB"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -424,6 +437,6 @@ html,body{background-color:var(--bg)}
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="api.js?v=33f95b36"></script>
-<script src="app.js?v=38184601"></script>
+<script src="app.js?v=839a298d"></script>
 </body>
 </html>
