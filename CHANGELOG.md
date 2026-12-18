@@ -100,3 +100,4 @@
 - `…/cocina/?super=1` (o `#super`) abre Cocina con el modo súper ya abierto, también con la lista vacía ("Todo comprado"). Se abre una sola vez: el parámetro se quita del link, así que recargar no lo vuelve a abrir.
 - Si al abrir llega una versión nueva y la app se recarga sola, el modo súper sigue abierto.
 - Pensado para un atajo de iPhone "Modo súper" (Abrir URL), sin ícono nuevo en la pantalla de inicio.
+- Compu: con la tarjeta de Compras plegada, el botón "🛒 Modo súper · N" sigue visible debajo de la vista previa.
