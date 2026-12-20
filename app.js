@@ -44,8 +44,8 @@ function derive(){
 function save(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
 let LASTMSG='', UNDO=null;
 // Link directo al modo súper (?super=1 o #super), p. ej. desde un atajo de Siri: se abre una vez con los datos y se quita del link.
-// Sobrevive al login de Google (sessionStorage) y, al añadirlo a la pantalla de inicio desde ese link, el ícono abre directo en el súper.
-let DEEP=(()=>{const K='cocina_super';try{const u=new URL(location.href),on=u.searchParams.has('super')||u.hash==='#super';if(on){sessionStorage.setItem(K,'1');const m=document.querySelector('link[rel=manifest]'),t=document.querySelector('meta[name=apple-mobile-web-app-title]');if(m)m.href='manifest-super.webmanifest';if(t)t.content='Súper';u.searchParams.delete('super');if(u.hash==='#super')u.hash='';history.replaceState(null,'',u.pathname+u.search+u.hash)}return on||sessionStorage.getItem(K)==='1'}catch(e){return false}})();
+// Sobrevive al login de Google (sessionStorage). El ícono propio del súper se crea desde super.html.
+let DEEP=(()=>{const K='cocina_super';try{const u=new URL(location.href),on=u.searchParams.has('super')||u.hash==='#super';if(on){sessionStorage.setItem(K,'1');u.searchParams.delete('super');if(u.hash==='#super')u.hash='';history.replaceState(null,'',u.pathname+u.search+u.hash)}return on||sessionStorage.getItem(K)==='1'}catch(e){return false}})();
 function apply(msg){derive();save();render();sheetRender();searchRender();menuRender();tgRender();tabsRender();mesRender();peekRender();gtop();if(msg){LASTMSG=msg;toast(msg)}if(DEEP&&D){DEEP=false;try{sessionStorage.removeItem('cocina_super')}catch(e){}openSheet('super')}}
 // Deshacer: el guardado espera 5 s; si tocas Deshacer, se cancela y vuelve todo como estaba.
 function commit(){if(!UNDO)return;clearTimeout(UNDO.t);const u=UNDO;UNDO=null;pending--;srv(u.fn,...u.args)}
