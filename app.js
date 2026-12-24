@@ -93,7 +93,7 @@ const compsOf=rol=>(D.comps||[]).filter(c=>norm(c.rol)===norm(rol));
 function armSel(){const A=UI.arm||{},o={};ROLES.forEach(x=>{const c=A[x[0]]&&compsOf(x[1]).find(y=>y.n===A[x[0]]);if(c)o[x[0]]=c});return o}
 function armInfo(){const s=armSel(),ks=Object.keys(s);if(!ks.length)return null;const ing=[];ks.forEach(k=>s[k].ing.forEach(x=>{if(!ing.includes(x))ing.push(x)}));const have=new Set(D.inv.map(i=>i.n));
   const rec=D.rec.find(r=>{const c=r.cmp||{};return ROLES.every(x=>(c[x[0]]||'')===(s[x[0]]?s[x[0]].n:''))});
-  const nm=rec?rec.n:(s.base?s.base.n:'')+(s.proteina?(s.base?' con ':'')+s.proteina.n:'')+(s.salsa?(s.base||s.proteina?' y ':'')+s.salsa.n:'');
+  const lc=t=>t.charAt(0).toLowerCase()+t.slice(1),nm=rec?rec.n:(s.base?s.base.n:'')+(s.proteina?(s.base?' con '+lc(s.proteina.n):s.proteina.n):'')+(s.salsa?(s.base||s.proteina?' y '+lc(s.salsa.n):s.salsa.n):'');
   return {s,ing,tengo:ing.filter(x=>have.has(x)),faltan:ing.filter(x=>!have.has(x)),rec,nm}}
 function armRender(){if(!D)return;const A=UI.arm||{},n=(D.comps||[]).length,have=new Set(D.inv.map(i=>i.n));$('aN').textContent=n?n+' piezas':'';
   if(!n){$('arm').innerHTML='<div class="empty">Sin componentes todavía.</div>';return}
