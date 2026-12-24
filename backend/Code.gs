@@ -18,7 +18,7 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b.key != null) return ContentService.createTextOutput(capturaKeyOk_(b.key) ? capturar(String(b.texto || '')) : 'Clave no válida').setMimeType(ContentService.MimeType.TEXT);
-    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel };
+    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel, setFijo };
     if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' }; else if ((out = pinPuerta_(b))) {} // clave (Pin.gs)
     else if (!Object.prototype.hasOwnProperty.call(API, b.fn)) out = { ok: false, error: 'función no permitida' };
     else out = { ok: true, data: API[b.fn].apply(null, b.args || []) };
@@ -100,7 +100,7 @@ function getData() {
   migrarCategorias_();
   moverAfuera_();
   const t = today_();
-  const cat = rows_('Catalogo').rows.map(c => ({ n: c.Ingrediente, cat: c.Categoria, tipo: c.Tipo, dias: c.Dias_vida, ubi: c.Ubicacion_habitual, ret: isTrue_(c.Retirado) }));
+  const cat = rows_('Catalogo').rows.map(c => ({ n: c.Ingrediente, cat: c.Categoria, tipo: c.Tipo, dias: c.Dias_vida, ubi: c.Ubicacion_habitual, ret: isTrue_(c.Retirado), fijo: isTrue_(c.Fijo) }));
   const invAll = rows_('Inventario').rows, hist = {};
   const bot = {}, b90 = new Date(t.getTime() - 90 * 864e5);
   invAll.forEach(o => { if (o.Salida === 'Consumido') hist[o.Ingrediente] = (hist[o.Ingrediente] || 0) + 1; if (o.Salida === 'Desperdiciado' && o.Fecha_salida && asDate_(o.Fecha_salida) >= b90) bot[o.Ingrediente] = (bot[o.Ingrediente] || 0) + 1; });

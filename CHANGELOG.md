@@ -6,6 +6,7 @@
 - 15 recetas existentes armadas con componentes (las de desayuno, shakes, sopas y descartadas quedan como plato entero). Nuevas: Fideos de huevo con pollo y salsa asiática, Pita con zaatar y huevo revuelto, Shake de mango y piña. Respaldo: "Cocina · Inventario v1 — respaldo 2026-12-24 (antes de componentes)".
 - App: cada receta muestra sus piezas (🍚 base · 🍗 proteína · 🥣 salsa) y los opcionales. Tarjeta nueva **🧩 Armar plato** en Cocinar: eliges una pieza de cada grupo, ves qué tienes y qué falta, y lo mandas al plan de hoy o a compras.
 - **Huevos y Yogur griego** van directo a compras flash cuando quedan en "Poco" o se acaban (si ya estaban en compras, pasan a flash; no se duplican). Backend: `FlashAuto.gs`; `setCantidad` acepta el id de la compra.
+- **Fijos (⚡ rayito):** cada producto en casa tiene un rayito entre la cajita del día y el nombre. Encendido = fijo: cuando queda en "Poco" o se acaba, pasa solo a compras flash. Se guarda en la columna `Fijo` del Catalogo (`setFijo`). Huevos y Yogur griego empiezan como fijos.
 - **Modo súper** muestra solo lo de compras flash, separado por las categorías del súper. El botón cuenta solo lo flash y se esconde si no hay nada en flash.
 - Backend: archivos nuevos `Componentes.gs` y `FlashAuto.gs`; en `Code.gs`, `getData` devuelve `comps` y `cmp` por receta, y `addCompra_`/`setCantidad` llaman a FlashAuto.
 
