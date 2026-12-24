@@ -1,5 +1,6 @@
 /* VISTA PREVIA: servidor simulado en el navegador (misma lógica que backend/Pin.gs). Nada sale de aquí. */
 const DEMO_Q = new URL(location.href).searchParams;
+if (DEMO_Q.has('abrir')) { localStorage.setItem('cocina_lock_v1', '{"v":1,"salt":"ppWhnDwNfjwybUD3l0DHjQ==","iter":600000,"iv":"e0IcbuTDaGKlQ6Hi","ct":"2FaofxnNEVpuHcoWtei9KdFXPbrxwij2hSD31kggPAk48yQHufS2iiYMKhW5qs6D"}'); localStorage.setItem('demo_srv', '{"h":"demo-123456"}'); }
 if (DEMO_Q.has('reset')) { localStorage.clear(); const u = new URL(location.href); u.searchParams.delete('reset'); history.replaceState(null, '', u); }
 function demoServer(body) {
   const b = JSON.parse(body), a = b.args || [];
@@ -57,7 +58,7 @@ async function cocinaToken() {
 }
 // opt.pin: clave concreta para las llamadas de la pantalla de la clave (lock.js). Sin opt, la de la app abierta.
 async function cocinaCall(fn, args, opt) {
-  const L = window.COCINA_LOCK;
+  const L = typeof COCINA_LOCK !== 'undefined' ? COCINA_LOCK : null; // const global: no está en window
   if (!opt && L && L.locked()) { const x = new Error(''); x.net = true; throw x; } // bloqueada: espera a la clave, sin gastar intentos
   const jwt = await cocinaToken();
   if (!jwt) { cocinaLogin(); const x = new Error('Inicia sesión'); x.net = true; throw x; }
