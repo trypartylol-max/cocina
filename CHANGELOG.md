@@ -9,6 +9,15 @@
 - **Modo súper** muestra solo lo de compras flash, separado por las categorías del súper. El botón cuenta solo lo flash y se esconde si no hay nada en flash.
 - Backend: archivos nuevos `Componentes.gs` y `FlashAuto.gs`; en `Code.gs`, `getData` devuelve `comps` y `cmp` por receta, y `addCompra_`/`setCantidad` llaman a FlashAuto.
 
+## 2026-12-24 — Clave (PIN), como en Doctor
+- Cocina pide una **clave** al abrir y después de 10 minutos fuera. La primera vez se crea desde la app (mínimo 6 caracteres; sirve una contraseña fuerte del llavero del iPhone, que la rellena con Face ID).
+- **La comprueba el Apps Script en cada petición** (`backend/Pin.gs`): sin la clave no se lee ni se cambia nada, aunque alguien tenga la sesión de Google. En Propiedades del script solo queda su huella (`PIN_HASH`, HMAC-SHA256 con sal al azar `PIN_SAL`); la clave no está en el repo. 5 errores seguidos → 15 minutos sin poder probar.
+- **Cifra en el teléfono** la copia del inventario (`cocina_cache_v1`) y la cola de cambios (`cocina_out_v1`) con AES-GCM; la llave va envuelta con PBKDF2 (600 000 vueltas) en `cocina_lock_v1`. Abre sin conexión con la copia cifrada.
+- 🔒 arriba: bloquear ahora o cambiar la clave. ¿Olvidada? `borrarPin()` en el editor y la app pide una nueva (los datos de la hoja no se tocan).
+- Siri (`{key, texto}`) no cambia: sigue con `CAPTURA_KEY`. El ícono Súper y `?super=1` abren el súper después de la clave.
+- Mientras el Apps Script no tenga `Pin.gs`, la app sigue funcionando como antes (sin clave).
+- Estado: probado en navegador con servidor simulado (vista previa); sin probar en iPhone ni con el Apps Script real.
+
 ## 2026-11-25 — Repo propio
 - Cocina sale del repo de SHAAH a `trypartylol-max/cocina` (URL nueva: `/cocina/`). La ruta vieja `/shaah/cocina/` redirige aquí.
 - Configuración separada en `config.js`; backend versionado en `backend/`.

@@ -19,7 +19,7 @@ function doPost(e) {
     const b = JSON.parse(e.postData.contents);
     if (b.key != null) return ContentService.createTextOutput(capturaKeyOk_(b.key) ? capturar(String(b.texto || '')) : 'Clave no válida').setMimeType(ContentService.MimeType.TEXT);
     const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel };
-    if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' };
+    if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' }; else if ((out = pinPuerta_(b))) {} // clave (Pin.gs)
     else if (!Object.prototype.hasOwnProperty.call(API, b.fn)) out = { ok: false, error: 'función no permitida' };
     else out = { ok: true, data: API[b.fn].apply(null, b.args || []) };
   } catch (err) { out = { ok: false, error: String(err && err.message || err) }; }
