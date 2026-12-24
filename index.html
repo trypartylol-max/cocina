@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612182021">
+<meta name="cocina-v" content="202612240615">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -183,6 +183,25 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .login p{color:var(--dim);margin:0 0 22px;line-height:1.45}
 .login button{height:48px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
 .login .err{color:var(--out);margin-top:14px;min-height:1em;font-size:14px}
+.lock{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;overflow:auto}
+.lock[hidden]{display:none}
+.lock .box{width:100%;max-width:340px;text-align:center}
+.lock h2{font-size:26px;font-weight:600;margin:0 0 8px}
+.lock p{color:var(--dim);margin:0 0 20px;line-height:1.45;font-size:15px}
+.lock form{display:flex;flex-direction:column;gap:10px}
+.lock input{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 16px;font:16px Inter,system-ui,sans-serif;text-align:center}
+.lock input:focus{outline:none;border-color:#3a414c}
+.lock button{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
+.lock button.go{background:var(--in);border-color:var(--in);color:#06140e;font-weight:600}
+.lock button:disabled{opacity:.55}
+.lock .lkrow{display:flex;flex-direction:column;gap:10px}
+.lock .lkx{margin-top:10px;background:none;border:0;color:var(--dim)}
+.lock .err{color:var(--out);margin-top:14px;min-height:1.2em;font-size:14px}
+.lock .lkf{margin-top:22px;text-align:left;color:var(--dim);font-size:14px}
+.lock .lkf summary{cursor:pointer;text-align:center;list-style:none}
+.lock .lkf summary::-webkit-details-marker{display:none}
+.lock .lkf p{margin:12px 0;font-size:14px}
+.lock .lkf button{width:100%;font-size:14px;height:44px}
 .a.rt{opacity:.45;min-width:34px}
 .a.rt:hover{opacity:1;color:var(--out)}
 .a.fz{opacity:.45;min-width:34px}
@@ -258,6 +277,16 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .vz{border:1px solid var(--line);border-radius:14px;padding:12px;margin:2px 0 14px}.vzh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--faint);margin-bottom:10px}.vzs{font-weight:600;color:var(--dim);text-align:right}.vzs.r{color:var(--out)}.vzs.y{color:var(--gold)}.vzs.g{color:var(--in)}
 .vzc{display:grid;grid-template-columns:repeat(4,1fr) 44px;gap:6px}.vzc::-webkit-scrollbar{display:none}#shB .vzc .a{min-width:0;height:36px;margin:0;padding:0 4px;border-radius:999px;font-size:13px;white-space:nowrap}#shB .vzc .a.sel{color:var(--gold);border-color:#4a3d1a;background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .vzd{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.vzd input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.vzx{display:block;margin:8px 0 0 auto;border:0;background:none;color:var(--faint);font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cmpl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px;color:var(--ink2)}
+.fj{flex:none;width:30px;height:30px;margin-right:2px;border:0;border-radius:9px;background:none;font-size:14px;line-height:1;cursor:pointer;opacity:.28;filter:grayscale(1);padding:0}
+.fj:hover{opacity:.6}.fj.on{opacity:1;filter:none;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.chip.ach.sel{background:var(--in);color:#06140e;box-shadow:none;font-weight:600}
+.cmpo{font-size:12px;color:var(--faint);margin-top:4px}
+.arl{font-size:12px;color:var(--faint);margin:12px 0 -2px;letter-spacing:.02em}.arl:first-child{margin-top:0}
+.arr{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card2)}
+.arr .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.arr .t b{font-weight:500;font-size:15px}
+.arr .rm{font-size:12px;color:var(--faint);margin-top:2px}
+.rhint{font-size:12.5px;color:var(--faint);margin-top:12px;line-height:1.5}.lg.g{color:var(--in)}
 .rs-x{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--faint);font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .mvc{width:100%;height:42px;margin-bottom:12px;background:#151a20;color:var(--ink);border:1px solid #2f3640;border-radius:10px;padding:0 10px;font:inherit;font-size:15px}
 #shB .isel{flex-wrap:wrap}.rnb{width:100%;height:40px;margin-bottom:12px}.rnp{font-size:12px;color:var(--faint);opacity:.6}[data-rn]{cursor:pointer}#shB .isel .a{min-width:calc(50% - 4px)}
@@ -386,6 +415,7 @@ html,body{background-color:var(--bg)}
       <span class="bellw"><button class="ibtn bell" id="bell" type="button" title="Aviso diario">🔕</button><div class="bellpop" id="bellPop" hidden><input type="time" id="bellT" step="300" value="12:00"><button class="a" id="bellB" type="button" data-tg="on">Activar</button></div></span>
       <button class="ibtn big" id="allTog" type="button" title="Colapsar todo"><span>⊟</span>Colapsar</button>
       <button class="ibtn ico" id="reload" type="button" title="Actualizar">↻</button>
+      <button class="ibtn ico" id="lockB" type="button" title="Clave" aria-label="Clave" hidden>🔒</button>
       <button class="ibtn big hsup" id="superH" data-superb="1" type="button" title="Modo súper" hidden></button>
     </div>
   </header>
@@ -425,6 +455,7 @@ html,body{background-color:var(--bg)}
     </div>
     <div class="col" data-col="cocinar"><div class="colh">👨‍🍳 Cocinar</div>
       <div class="card" id="cRec" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">👨‍🍳</span>Qué cocinar</span> <small>primero lo que rescata</small></h2><div class="peek" id="pk_cRec"></div><div id="recs"></div></div>
+      <div class="card" id="cArm" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">🧩</span>Armar plato</span> <small id="aN"></small></h2><div class="peek" id="pk_cArm"></div><div class="hint">Base, proteína y salsa se combinan como quieras: elige una de cada una.</div><div id="arm"></div></div>
       <div class="card" id="cMenu" data-tab="cocinar"><h2 class="tog"><span class="ht"><span class="hi">📅</span>Plan de comidas</span> <small id="mN"></small></h2><div class="peek" id="pk_cMenu"></div><div id="menu"></div><datalist id="recList"></datalist></div>
     </div>
   </section>
@@ -437,8 +468,10 @@ html,body{background-color:var(--bg)}
 
 <div class="login" id="login" hidden><div class="box"><h2>🍳 Cocina</h2><p>Entra con tu cuenta de Google de SHAAH para ver tu inventario.</p><button id="loginBtn" type="button">Entrar con Google</button><div class="err" id="loginErr"></div></div></div>
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
+<div class="lock" id="lock"></div>
 <script src="config.js"></script>
-<script src="api.js?v=33f95b36"></script>
-<script src="app.js?v=ef688169"></script>
+<script src="api.js?v=855ac5c8"></script>
+<script src="lock.js?v=cd0f11ba"></script>
+<script src="app.js?v=d7a8fe96"></script>
 </body>
 </html>

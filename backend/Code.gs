@@ -18,8 +18,8 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b.key != null) return ContentService.createTextOutput(capturaKeyOk_(b.key) ? capturar(String(b.texto || '')) : 'Clave no válida').setMimeType(ContentService.MimeType.TEXT);
-    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel };
-    if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' };
+    const API = { getData, salida, setCantidad, addCompra, addCompras, seAcabo, addInventario, comprado, descartarReceta, addInventarioMany, cocine, usarPronto, guardarMenu, elegirMenu, leerRecibo, reciboOk, avisoOn, avisoOff, avisoAhora, setFlash, retirar, salidaMany, setFlashMany, extender, mover, renombrar, revisar, planAdd, planDel, setFijo };
+    if (!authOk_(b.jwt)) out = { ok: false, error: 'auth' }; else if ((out = pinPuerta_(b))) {} // clave (Pin.gs)
     else if (!Object.prototype.hasOwnProperty.call(API, b.fn)) out = { ok: false, error: 'función no permitida' };
     else out = { ok: true, data: API[b.fn].apply(null, b.args || []) };
   } catch (err) { out = { ok: false, error: String(err && err.message || err) }; }
@@ -100,7 +100,7 @@ function getData() {
   migrarCategorias_();
   moverAfuera_();
   const t = today_();
-  const cat = rows_('Catalogo').rows.map(c => ({ n: c.Ingrediente, cat: c.Categoria, tipo: c.Tipo, dias: c.Dias_vida, ubi: c.Ubicacion_habitual, ret: isTrue_(c.Retirado) }));
+  const cat = rows_('Catalogo').rows.map(c => ({ n: c.Ingrediente, cat: c.Categoria, tipo: c.Tipo, dias: c.Dias_vida, ubi: c.Ubicacion_habitual, ret: isTrue_(c.Retirado), fijo: isTrue_(c.Fijo) }));
   const invAll = rows_('Inventario').rows, hist = {};
   const bot = {}, b90 = new Date(t.getTime() - 90 * 864e5);
   invAll.forEach(o => { if (o.Salida === 'Consumido') hist[o.Ingrediente] = (hist[o.Ingrediente] || 0) + 1; if (o.Salida === 'Desperdiciado' && o.Fecha_salida && asDate_(o.Fecha_salida) >= b90) bot[o.Ingrediente] = (bot[o.Ingrediente] || 0) + 1; });
@@ -112,10 +112,10 @@ function getData() {
   const have = new Set(inv.map(i => i.n)), urgent = new Set(inv.filter(i => ['Vencido', 'Crítico', 'Por vencer'].includes(i.urg)).map(i => i.n));
   const rec = rows_('Recetas').rows.filter(r => r.Estado !== 'Descartada').map(r => {
     const ing = split_(r.Ingredientes), tengo = ing.filter(x => have.has(x)), faltan = ing.filter(x => !have.has(x)), rescata = ing.filter(x => urgent.has(x));
-    return { id: r.ID, n: r.Nombre, tipo: r.Tipo_comida, pasos: r.Pasos_notas, estado: r.Estado, flex: r.Flexibilidad, min: r.Tiempo_min, link: r.Link, ing, tengo, faltan, rescata, score: rescata.length * 10 + tengo.length - faltan.length * 3 };
+    return { id: r.ID, n: r.Nombre, tipo: r.Tipo_comida, pasos: r.Pasos_notas, estado: r.Estado, flex: r.Flexibilidad, min: r.Tiempo_min, link: r.Link, cmp: recComp_(r), ing, tengo, faltan, rescata, score: rescata.length * 10 + tengo.length - faltan.length * 3 };
   }).sort((a, b) => b.score - a.score);
   const compras = rows_('Lista_de_Compras').rows.filter(c => c.Comprado !== true && String(c.Comprado).toUpperCase() !== 'TRUE').map(c => ({ id: c.ID, n: c.Ingrediente, nota: c.Cantidad_nota, origen: c.Origen, flash: c.Flash === true || String(c.Flash).toUpperCase() === 'TRUE' }));
-  return { hoy: ymd_(t), inv, rec, compras, cat, hist, bot, menu: menuRows_(t), plan: planRows_(t), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
+  return { hoy: ymd_(t), inv, rec, compras, cat, hist, bot, menu: menuRows_(t), plan: planRows_(t), comps: componentes_(), aviso: avisoOnState_(), avisoHora: avisoHora_(), mes: mes_(invAll) };
 }
 
 // Acciones rápidas: el cliente ya actualizó la pantalla; aquí solo se escribe en la hoja.
@@ -198,15 +198,17 @@ function mover(id, ubi, cat) {
   if (c) { const h = d.h; d.sh.getRange(c._r, h.indexOf('Ubicacion_habitual') + 1).setValue(ubi); d.sh.getRange(c._r, h.indexOf('Categoria') + 1).setValue(cat); }
   return 'ok';
 }
-function setCantidad(id, cant) {
+function setCantidad(id, cant, cid) {
   if (!['Lleno', 'Medio', 'Poco'].includes(cant)) throw new Error('Cantidad no válida');
-  set_('Inventario', id, { Cantidad: cant }); return 'ok';
+  set_('Inventario', id, { Cantidad: cant });
+  if (cant === 'Poco') { const ing = get_('Inventario', id, 'Ingrediente'); if (esFlashAuto_(ing)) addCompra_(ing, 'Queda poco', cid); } // FlashAuto.gs
+  return 'ok';
 }
 function addCompra_(ing, origen, cid) {
   if (origen === 'Manual' || origen === 'Se acabó') unretire_(ing);
   const d = rows_('Lista_de_Compras');
-  if (d.rows.some(c => c.Ingrediente === ing && String(c.Comprado).toUpperCase() !== 'TRUE')) return;
-  append_('Lista_de_Compras', { ID: cid || ('COM-' + Date.now().toString(36).toUpperCase()), Ingrediente: ing, Cantidad_nota: '', Origen: origen, Fecha_agregado: today_(), Comprado: false });
+  if (d.rows.some(c => c.Ingrediente === ing && String(c.Comprado).toUpperCase() !== 'TRUE')) { flashAuto_(ing); return; }
+  append_('Lista_de_Compras', { ID: cid || ('COM-' + Date.now().toString(36).toUpperCase()), Ingrediente: ing, Cantidad_nota: '', Origen: origen, Fecha_agregado: today_(), Comprado: false, Flash: esFlashAuto_(ing) });
 }
 function addCompra(ing, cid) { ensureCat_(ing); addCompra_(ing, 'Manual', cid); return 'ok'; }
 function addCompras(list, origen) { (list || []).forEach(p => addCompra_(p[0], origen || 'Receta', p[1])); return 'ok'; }
