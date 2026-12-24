@@ -23,16 +23,24 @@ async function cocinaToken() {
   if (!cocinaSb) return null;
   try { const r = await cocinaSb.auth.getSession(); return (r && r.data && r.data.session && r.data.session.access_token) || null; } catch (e) { return null; }
 }
-async function cocinaCall(fn, args) {
+// opt.pin: clave concreta para las llamadas de la pantalla de la clave (lock.js). Sin opt, la de la app abierta.
+async function cocinaCall(fn, args, opt) {
+  const L = window.COCINA_LOCK;
+  if (!opt && L && L.locked()) { const x = new Error(''); x.net = true; throw x; } // bloqueada: espera a la clave, sin gastar intentos
   const jwt = await cocinaToken();
   if (!jwt) { cocinaLogin(); const x = new Error('Inicia sesión'); x.net = true; throw x; }
-  const body = JSON.stringify({ jwt, fn, args });
+  const pin = opt ? opt.pin : (L ? L.pin() : null);
+  const body = JSON.stringify(pin ? { jwt, pin, fn, args } : { jwt, fn, args });
   let j;
   try { const r = await fetch(COCINA_API, { method: 'POST', body, keepalive: body.length < 60000 }); j = await r.json(); }
   catch (e) { const x = new Error('sin conexión'); x.net = true; throw x; } // red caída o respuesta no válida: se reintenta
   if (!j.ok) {
     if (j.error === 'auth') cocinaLogin('Esta cuenta no tiene acceso. Entra con la tuya.');
-    throw new Error(j.error === 'auth' ? 'Sin acceso' : (j.error || 'error'));
+    const pinErr = /^pin(_falta|_bloqueado)?$/.test(j.error);
+    if (pinErr && !opt && L) L.onServer(j.error);
+    const x = new Error(j.error === 'auth' ? 'Sin acceso' : pinErr ? 'Falta la clave' : (j.error || 'error'));
+    x.code = j.error; if (pinErr && !opt) x.net = true; // lo que no se guardó queda en la cola hasta poner la clave
+    throw x;
   }
   document.getElementById('login').hidden = true;
   return j.data;

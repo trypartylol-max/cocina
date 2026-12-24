@@ -26,8 +26,9 @@ const grpO=(key,title,count,inner)=>'<details class="g" data-gs="'+esc(key)+'"'+
 const grpBox=(key,title,count,tags,inner)=>'<details class="g" data-g="'+esc(key)+'"'+(UI.open[key]?' open':'')+'><summary>'+gi(title)+esc(title)+(tags||'')+'<span class="cnt">'+count+'</span></summary>'+inner+'</details>';
 let D=null, pending=0;
 // Cola de guardado: sobrevive a cerrar la app y se reintenta sin conexión.
-const OUTK='cocina_out_v1';let OUT=(()=>{try{return JSON.parse(localStorage.getItem(OUTK))||[]}catch(e){return []}})(),flushing=false,retryT=null;
-const saveOut=()=>{try{localStorage.setItem(OUTK,JSON.stringify(OUT))}catch(e){}};
+// Copia local y cola: cifradas con la clave (lock.js); se leen al abrir con la clave.
+const OUTK='cocina_out_v1';let OUT=[],flushing=false,retryT=null;
+const saveOut=()=>COCINA_LOCK.put(OUTK,OUT);
 const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const plus=(ymd,n)=>{const d=new Date(ymd+'T00:00:00');d.setDate(d.getDate()+Number(n));return fmt(d)};
 const diff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
@@ -41,7 +42,7 @@ function derive(){
   D.rec.forEach(r=>{r.tengo=r.ing.filter(x=>have.has(x));r.faltan=r.ing.filter(x=>!have.has(x));r.rescata=r.ing.filter(x=>urg.has(x));r.score=r.rescata.length*10+r.tengo.length-r.faltan.length*3});
   D.rec.sort((a,b)=>b.score-a.score);
 }
-function save(){try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}}
+function save(){COCINA_LOCK.put(LS,D)}
 let LASTMSG='', UNDO=null;
 // Link directo al modo súper (?super=1 o #super), p. ej. desde un atajo de Siri: se abre una vez con los datos y se quita del link.
 // Sobrevive al login de Google (sessionStorage) y, al añadirlo a la pantalla de inicio desde ese link, el ícono abre directo en el súper.
@@ -67,7 +68,7 @@ let loading=false,lastLoad=0;
 function load(){
   if(loading)return;loading=true;lastLoad=Date.now();
   busy(D?'actualizando…':'cargando…');
-  GS().withSuccessHandler(d=>{loading=false;if(pending||OUT.length){busy();return}D=d;apply();busy()}).withFailureHandler(e=>{loading=false;busy('sin conexión');toast(e.message)}).getData();
+  GS().withSuccessHandler(d=>{loading=false;if(pending||OUT.length){busy();return}D=d;apply();busy()}).withFailureHandler(e=>{loading=false;busy('sin conexión');if(e.message)toast(e.message)}).getData();
 }
 // Al volver a la app (p. ej. después de anotar con Siri) se trae lo nuevo; y cada 45 s mientras está abierta.
 const fresh=()=>{if(document.visibilityState==='visible'&&!pending&&!OUT.length&&!UNDO&&Date.now()-lastLoad>3000)load()};
@@ -363,9 +364,9 @@ $('q').addEventListener('input',()=>{$('qX').hidden=!$('q').value;searchRender()
 $('qX').onclick=()=>{$('q').value='';$('qX').hidden=true;searchRender();$('q').focus()};
 $('rcpt').addEventListener('change',e=>{onRecibo(e.target.files[0]);e.target.value=''});
 $('reload').onclick=()=>{commit();load()};
-try{D=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){D=null}
-if(D&&D.inv){apply();busy('actualizando…')}else D=null;
-load();flush();
+// Arranca cuando la clave abre la app (lock.js). again: se volvió a poner la clave con la app ya abierta.
+COCINA_LOCK.start(async()=>{OUT=(await COCINA_LOCK.get(OUTK))||[];D=await COCINA_LOCK.get(LS);if(D&&D.inv){apply();busy('actualizando…')}else D=null;$('lockB').hidden=!COCINA_LOCK.has();load();flush()},()=>{$('lockB').hidden=!COCINA_LOCK.has();if(D)save();saveOut();load();flush()});
+$('lockB').onclick=()=>COCINA_LOCK.settings();
 
 $('shB').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mvc)ACT.mover(t.dataset.mvc,'',t.value);if(t.dataset&&t.dataset.vdate&&/^\d{4}-\d{2}-\d{2}$/.test(t.value))ACT.vset(t.dataset.vdate,t.value)});
 $('bellT').addEventListener('change',e=>{const v=e.target.value;if(/^\d{2}:\d{2}$/.test(v))tgCall('avisoOn','Aviso a las '+v,v)});

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612182021">
+<meta name="cocina-v" content="202612240400">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -183,6 +183,25 @@ details.g>summary{user-select:none;-webkit-user-select:none}
 .login p{color:var(--dim);margin:0 0 22px;line-height:1.45}
 .login button{height:48px;padding:0 22px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
 .login .err{color:var(--out);margin-top:14px;min-height:1em;font-size:14px}
+.lock{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:24px;overflow:auto}
+.lock[hidden]{display:none}
+.lock .box{width:100%;max-width:340px;text-align:center}
+.lock h2{font-size:26px;font-weight:600;margin:0 0 8px}
+.lock p{color:var(--dim);margin:0 0 20px;line-height:1.45;font-size:15px}
+.lock form{display:flex;flex-direction:column;gap:10px}
+.lock input{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 16px;font:16px Inter,system-ui,sans-serif;text-align:center}
+.lock input:focus{outline:none;border-color:#3a414c}
+.lock button{height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
+.lock button.go{background:var(--in);border-color:var(--in);color:#06140e;font-weight:600}
+.lock button:disabled{opacity:.55}
+.lock .lkrow{display:flex;flex-direction:column;gap:10px}
+.lock .lkx{margin-top:10px;background:none;border:0;color:var(--dim)}
+.lock .err{color:var(--out);margin-top:14px;min-height:1.2em;font-size:14px}
+.lock .lkf{margin-top:22px;text-align:left;color:var(--dim);font-size:14px}
+.lock .lkf summary{cursor:pointer;text-align:center;list-style:none}
+.lock .lkf summary::-webkit-details-marker{display:none}
+.lock .lkf p{margin:12px 0;font-size:14px}
+.lock .lkf button{width:100%;font-size:14px;height:44px}
 .a.rt{opacity:.45;min-width:34px}
 .a.rt:hover{opacity:1;color:var(--out)}
 .a.fz{opacity:.45;min-width:34px}
@@ -386,6 +405,7 @@ html,body{background-color:var(--bg)}
       <span class="bellw"><button class="ibtn bell" id="bell" type="button" title="Aviso diario">🔕</button><div class="bellpop" id="bellPop" hidden><input type="time" id="bellT" step="300" value="12:00"><button class="a" id="bellB" type="button" data-tg="on">Activar</button></div></span>
       <button class="ibtn big" id="allTog" type="button" title="Colapsar todo"><span>⊟</span>Colapsar</button>
       <button class="ibtn ico" id="reload" type="button" title="Actualizar">↻</button>
+      <button class="ibtn ico" id="lockB" type="button" title="Clave" aria-label="Clave" hidden>🔒</button>
       <button class="ibtn big hsup" id="superH" data-superb="1" type="button" title="Modo súper" hidden></button>
     </div>
   </header>
@@ -437,8 +457,10 @@ html,body{background-color:var(--bg)}
 
 <div class="login" id="login" hidden><div class="box"><h2>🍳 Cocina</h2><p>Entra con tu cuenta de Google de SHAAH para ver tu inventario.</p><button id="loginBtn" type="button">Entrar con Google</button><div class="err" id="loginErr"></div></div></div>
 <script src="vendor/supabase-2.118.0.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
+<div class="lock" id="lock"></div>
 <script src="config.js"></script>
-<script src="api.js?v=33f95b36"></script>
-<script src="app.js?v=ef688169"></script>
+<script src="api.js?v=b7fce9ce"></script>
+<script src="lock.js?v=cd0f11ba"></script>
+<script src="app.js?v=a0af34a0"></script>
 </body>
 </html>
