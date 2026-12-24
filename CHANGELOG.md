@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 2026-12-24 — Recetas por componentes y huevos/yogur a flash
+- **Componentes:** pestaña nueva `Componentes` en la hoja (ID, Rol, Nombre, Ingredientes, Preparacion, Tiempo_min, Fuente). Rol: **Base** (carbohidrato, acompañamiento o protagonista), **Proteína** o **Salsa**. Una pieza sirve para varias recetas (p. ej. Fideos de huevo, Huevo revuelto, Arroz blanco).
+- `Recetas` gana las columnas `Base`, `Proteina`, `Salsa` (nombre del componente), `Extras` (ingredientes sueltos) y `Opcionales` ("A / B", no cuentan como falta). `Ingredientes` sigue con la lista completa, así que Qué cocinar, el plan y Siri funcionan igual.
+- 15 recetas existentes armadas con componentes (las de desayuno, shakes, sopas y descartadas quedan como plato entero). Nuevas: Fideos de huevo con pollo y salsa asiática, Pita con zaatar y huevo revuelto, Shake de mango y piña. Respaldo: "Cocina · Inventario v1 — respaldo 2026-12-24 (antes de componentes)".
+- App: cada receta muestra sus piezas (🍚 base · 🍗 proteína · 🥣 salsa) y los opcionales. Tarjeta nueva **🧩 Armar plato** en Cocinar: eliges una pieza de cada grupo, ves qué tienes y qué falta, y lo mandas al plan de hoy o a compras.
+- **Huevos y Yogur griego** van directo a compras flash cuando quedan en "Poco" o se acaban (si ya estaban en compras, pasan a flash; no se duplican). Backend: `FlashAuto.gs`; `setCantidad` acepta el id de la compra.
+- Backend: archivos nuevos `Componentes.gs` y `FlashAuto.gs`; en `Code.gs`, `getData` devuelve `comps` y `cmp` por receta, y `addCompra_`/`setCantidad` llaman a FlashAuto.
+
 ## 2026-11-25 — Repo propio
 - Cocina sale del repo de SHAAH a `trypartylol-max/cocina` (URL nueva: `/cocina/`). La ruta vieja `/shaah/cocina/` redirige aquí.
 - Configuración separada en `config.js`; backend versionado en `backend/`.
