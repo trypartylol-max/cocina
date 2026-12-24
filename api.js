@@ -25,7 +25,7 @@ async function cocinaToken() {
 }
 // opt.pin: clave concreta para las llamadas de la pantalla de la clave (lock.js). Sin opt, la de la app abierta.
 async function cocinaCall(fn, args, opt) {
-  const L = window.COCINA_LOCK;
+  const L = typeof COCINA_LOCK !== 'undefined' ? COCINA_LOCK : null; // const global: no está en window
   if (!opt && L && L.locked()) { const x = new Error(''); x.net = true; throw x; } // bloqueada: espera a la clave, sin gastar intentos
   const jwt = await cocinaToken();
   if (!jwt) { cocinaLogin(); const x = new Error('Inicia sesión'); x.net = true; throw x; }
