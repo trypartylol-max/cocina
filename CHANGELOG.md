@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-25 — Icono nuevo
+- Sartén con huevo sobre fondo amarillo, para distinguirla de las otras apps.
+
 ## 2026-12-25 — Vencidos a la vista y cabecera más corta
 - Lo vencido dice «venció hace N días» en rojo (hoy en rojo, 1–2 días en ámbar) en todas las listas.
 - Celular: los contadores salen solo en Casa; «Colapsar» pasa a ícono; el botón flotante dice «Súper» y sale solo en Compras.
