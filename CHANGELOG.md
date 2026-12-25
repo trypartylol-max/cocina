@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 2026-12-25 — Vencidos a la vista y cabecera más corta
+- Lo vencido dice «venció hace N días» en rojo (hoy en rojo, 1–2 días en ámbar) en todas las listas.
+- Celular: los contadores salen solo en Casa; «Colapsar» pasa a ícono; el botón flotante dice «Súper» y sale solo en Compras.
+- ✕ (se perdió) sale de las filas de Usar primero e Inventario: está en la ficha del producto y deslizando a la izquierda.
+- Texto gris más claro para que se lea mejor.
+
 ## 2026-12-24 — Recetas por componentes y huevos/yogur a flash
 - **Componentes:** pestaña nueva `Componentes` en la hoja (ID, Rol, Nombre, Ingredientes, Preparacion, Tiempo_min, Fuente). Rol: **Base** (carbohidrato, acompañamiento o protagonista), **Proteína** o **Salsa**. Una pieza sirve para varias recetas (p. ej. Fideos de huevo, Huevo revuelto, Arroz blanco).
 - `Recetas` gana las columnas `Base`, `Proteina`, `Salsa` (nombre del componente), `Extras` (ingredientes sueltos) y `Opcionales` ("A / B", no cuentan como falta). `Ingredientes` sigue con la lista completa, así que Qué cocinar, el plan y Siri funcionan igual.

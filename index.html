@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="cocina-v" content="202612240615">
+<meta name="cocina-v" content="202612250830">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cocina</title>
 <meta name="theme-color" content="#0a0b0d">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
 <style>
 html{background:#0a0b0d;min-height:calc(100% + env(safe-area-inset-top))}
-:root{--bg:#0a0b0d;--card:#131519;--card2:#17191e;--field:#1b1e24;--line:#1f232a;--ink:#eceef1;--ink2:#cfd3d9;--dim:#8b929c;--faint:#6b727c;--in:#4fb38a;--out:#e0685a;--gold:#d4a84b;--r-lg:24px;--r-md:18px;--r-sm:14px}
+:root{--bg:#0a0b0d;--card:#131519;--card2:#17191e;--field:#1b1e24;--line:#1f232a;--ink:#eceef1;--ink2:#cfd3d9;--dim:#8b929c;--faint:#838b96;--in:#4fb38a;--out:#e0685a;--gold:#d4a84b;--r-lg:24px;--r-md:18px;--r-sm:14px}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:radial-gradient(1400px 700px at 40% -10%,#141922 0%,var(--bg) 60%) fixed;color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
@@ -244,7 +244,7 @@ details.g>summary{user-select:none;-webkit-user-select:none}
   .addbar.open #aMore{color:var(--ink);border-color:#2f3640}
   .mes{padding:12px 16px}
 }
-.rto{color:var(--gold)}
+.rto{color:var(--gold)}.vt{font-weight:600}.vt.r{color:var(--out)}.vt.y{color:var(--gold)}
 .badge{font-size:12px}
 .clr{margin-top:12px;height:40px;width:100%;color:var(--out);border-color:#3a1f1c}
 .st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--dim);white-space:nowrap}
@@ -398,11 +398,11 @@ html,body{background-color:var(--bg)}
 .fab{display:none}
 @media (max-width:900px){
   .hsup{display:none!important}
-  .fab:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:14;width:56px;height:56px;border-radius:50%;border:1px solid color-mix(in srgb,var(--in) 45%,var(--line));background:#16231e;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:0}
+  .fab:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));z-index:14;height:52px;border-radius:26px;border:1px solid color-mix(in srgb,var(--in) 45%,var(--line));background:#16231e;color:var(--in);font-size:16px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:0 20px}
+  body:not([data-tab="compras"]) .fab{display:none!important}
   .fab:active{transform:scale(.94)}
-  .fab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--in);color:#06140e;font-size:12px;line-height:20px;font-weight:700;box-sizing:border-box}
-  body.hasfab .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
-  body.hasfab{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  body.hasfab[data-tab="compras"] .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  body.hasfab[data-tab="compras"]{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -413,14 +413,14 @@ html,body{background-color:var(--bg)}
     <div style="display:flex;align-items:center;gap:10px">
       <span class="live"><span class="dot off" id="dot"></span><span id="status">cargando…</span></span>
       <span class="bellw"><button class="ibtn bell" id="bell" type="button" title="Aviso diario">🔕</button><div class="bellpop" id="bellPop" hidden><input type="time" id="bellT" step="300" value="12:00"><button class="a" id="bellB" type="button" data-tg="on">Activar</button></div></span>
-      <button class="ibtn big" id="allTog" type="button" title="Colapsar todo"><span>⊟</span>Colapsar</button>
+      <button class="ibtn ico" id="allTog" type="button" title="Colapsar todo" aria-label="Colapsar todo">⊟</button>
       <button class="ibtn ico" id="reload" type="button" title="Actualizar">↻</button>
       <button class="ibtn ico" id="lockB" type="button" title="Clave" aria-label="Clave" hidden>🔒</button>
       <button class="ibtn big hsup" id="superH" data-superb="1" type="button" title="Modo súper" hidden></button>
     </div>
   </header>
 
-  <section class="kpis">
+  <section class="kpis" data-tab="casa">
     <div class="k" data-kpi="urg" style="--c:var(--out)"><div class="l"><i></i><span class="lf">Por vencer</span><span class="ls">Vence</span></div><div class="v" id="kUrg">—</div><div class="s" id="kUrgS"></div></div>
     <div class="k" data-kpi="rec" style="--c:var(--in)"><div class="l"><i></i><span class="lf">Puedes cocinar ya</span><span class="ls">Cocinar</span></div><div class="v" id="kRec">—</div><div class="s" id="kRecS"></div></div>
     <div class="k" data-kpi="poco" style="--c:var(--gold)"><div class="l"><i></i><span class="lf">Queda poco</span><span class="ls">Poco</span></div><div class="v" id="kPoco">—</div><div class="s" id="kPocoS"></div></div>
@@ -444,7 +444,7 @@ html,body{background-color:var(--bg)}
 
   <section class="grid">
     <div class="col" data-col="casa"><div class="colh">🏠 Casa</div>
-      <div class="card" id="cUrg" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">⏰</span>Usar primero</span> <small id="hoyFecha"></small></h2><div class="peek" id="pk_cUrg"></div><div class="hint">Lo que vence pronto. <b class="lg r">rojo</b> = hoy o vencido · <b class="lg y">ámbar</b> = 1–2 días · ✓ lo usaste · ✕ se perdió</div><div id="urg"></div><button class="a clr" id="urgClr" type="button" hidden></button></div>
+      <div class="card" id="cUrg" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">⏰</span>Usar primero</span> <small id="hoyFecha"></small></h2><div class="peek" id="pk_cUrg"></div><div class="hint">Lo que vence pronto. <b class="lg r">rojo</b> = hoy o vencido · <b class="lg y">ámbar</b> = 1–2 días · ✓ lo usaste · toca el producto si se perdió</div><div id="urg"></div><button class="a clr" id="urgClr" type="button" hidden></button></div>
       <div class="card" id="cDesp" data-tab="casa"><h2 class="tog"><span class="ht"><span class="hi">📦</span>Inventario</span> <small id="dN"></small></h2><div class="peek" id="pk_cDesp"></div><div class="hint">Todo lo que tienes. ⚡ = usar primero · el botón de cantidad cambia lleno → medio → poco.</div><div id="rep"></div><div class="seg" id="invMode"><button type="button" data-mode="lugar">Por lugar</button><button type="button" data-mode="tipo">Por tipo</button></div><div class="invf" id="invF"></div><div id="desp"></div></div>
     </div>
     <div class="col" data-col="compras"><div class="colh">🛒 Compras</div>
@@ -462,7 +462,7 @@ html,body{background-color:var(--bg)}
   <div class="mes" id="mes" data-tab="casa" hidden></div>
 </main>
 <nav class="tabs" id="tabs"><button type="button" data-tabgo="casa"><span class="ti">🏠</span>Casa<b id="tbCasa"></b></button><button type="button" data-tabgo="compras"><span class="ti">🛒</span>Compras<b id="tbComp"></b></button><button type="button" data-tabgo="cocinar"><span class="ti">👨‍🍳</span>Cocinar<b id="tbCoc"></b></button></nav>
-<button class="fab" id="superF" data-superb="1" type="button" title="Modo súper" aria-label="Modo súper" hidden>🛒<b id="superFN"></b></button>
+<button class="fab" id="superF" data-superb="1" type="button" title="Modo súper" aria-label="Modo súper" hidden>🛒 Súper</button>
 <div class="sheet" id="sheet"><div class="box"><div class="top"><h3 id="shT"></h3><button class="a" id="shX" type="button">Cerrar</button></div><div id="shB"></div></div></div>
 <div class="toast" id="toast"></div>
 
@@ -472,6 +472,6 @@ html,body{background-color:var(--bg)}
 <script src="config.js"></script>
 <script src="api.js?v=855ac5c8"></script>
 <script src="lock.js?v=cd0f11ba"></script>
-<script src="app.js?v=d7a8fe96"></script>
+<script src="app.js?v=c2a4ae25"></script>
 </body>
 </html>
