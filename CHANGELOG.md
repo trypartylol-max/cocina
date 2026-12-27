@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 2026-12-27 — Aviso al panel al publicar
+- Al publicar en `main`, GitHub Actions (`.github/workflows/panel.yml`) escribe la fila de esta app en el panel «Tus proyectos» del Escritorio (fecha y título del cambio). Sin claves: usa el token firmado de GitHub. No toca la app.
+
 ## 2026-12-25 — Icono nuevo
 - Sartén con huevo sobre fondo amarillo, para distinguirla de las otras apps.
 
